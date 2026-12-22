@@ -144,7 +144,8 @@ html:not(.js) .hud__buttons { margin-left: auto; }
 .motion .footer__motion .when-off, html:not(.motion) .footer__motion .when-on { display: none; }
 
 /* ---- First screen and the dawn: the sky ---- */
-.hero, .dawn { position: relative; isolation: isolate; display: grid; align-items: center; overflow: clip; background: var(--night-ink); color: var(--white); }
+/* A finger that moves sideways plays with the threads of the sky; up and down it still moves the page. */
+.hero, .dawn { position: relative; isolation: isolate; display: grid; align-items: center; overflow: clip; background: var(--night-ink); color: var(--white); touch-action: pan-y pinch-zoom; }
 .hero { min-height: max(37.5rem, min(100svh, 60rem)); padding: 6.25rem var(--side) 3.75rem; }
 .dawn { min-height: max(37.5rem, min(100svh, 60rem)); padding: 6.25rem var(--side); }
 .hero__still, .hero__sky, .dawn__sky { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
@@ -641,8 +642,8 @@ legend { margin-bottom: 0.375rem; }
 @media (min-width: 68.75em) {
   .roles { grid-template-columns: repeat(4, 1fr); }
 }
-/* A low screen shows the question whole: words, question and tree, side by side. */
-@media (min-width: 72.5em) and (max-height: 49.9375em) {
+/* The question is seen whole: words, question and tree, side by side. */
+@media (min-width: 72.5em) {
   #pregunta { --lines: 3; grid-template: auto 1fr / 1fr 1.05fr 1fr; column-gap: 2.5rem; }
   #pregunta .lesson__text { display: grid; grid-area: 2 / 1; margin: 0; }
   #pregunta .toy > .panel { grid-area: 1 / 2 / span 2; align-self: start; }
@@ -684,6 +685,29 @@ legend { margin-bottom: 0.375rem; }
   .seal { width: 7.5rem; }
   .qr { width: 7rem; }
   .roles h3 { min-height: 2.1em; }
+}
+/* The pieces that can give way do it, so that no lesson is taller than the window: 52.75rem on a monitor, 46.4rem on a laptop. */
+@media (min-width: 72.5em) {
+  #marca .mock { grid-template-columns: 5.25rem 1fr 28rem; }
+  .mock__aside { grid-template-columns: 1fr 1fr; align-content: stretch; }
+  .mail { align-content: start; }
+  .diploma { align-content: space-evenly; }
+  .mock__cover { height: clamp(5rem, 100svh - 45.75rem, 10rem); }
+  #datos { --deck: clamp(11.25rem, 100svh - 40.25rem, 15rem); }
+  #datos .toy > .deck { height: var(--deck); }
+  #datos .deck__card, #datos .deck::before, #datos .deck::after { height: calc(var(--deck) - 2.25rem); }
+  #datos .lesson__text { margin-top: 0; }
+  #datos .lesson__text > p { max-width: 50rem; font-size: var(--small); }
+}
+@media (min-width: 72.5em) and (min-height: 50em) {
+  #pregunta .options { grid-template-columns: 1fr; }
+}
+/* A laptop shows the same composition a little smaller, as wide as before. */
+@media (min-width: 72.5em) and (max-height: 52.75em) {
+  :root { --wide: max(77.5rem, 1240px); font-size: clamp(87.5%, 100svh / 46.4, 100%); }
+  .lesson { row-gap: 1rem; padding-top: calc(var(--bar) + 1rem); }
+  .city { height: clamp(18.75rem, min(36vw, 100svh - 15rem), 35rem); }
+  #marca .mock__main .mock__button { display: none; }
 }
 
 @media (max-width: 46.1875em), (max-width: 58.6875em) and (min-height: 32.5625em) {
