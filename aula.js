@@ -1,6 +1,6 @@
 /*
- * The page is a short course: eight activities, each one lights a star, and the
- * stars turn the bars of the sky from the night to the dawn.
+ * The page is a short course: eight activities, each one opens a flower of the
+ * araguaney, and the flowers open the threads of the sky from the night to the dawn.
  * No library and no request to anyone: what the visitor does stays in this browser.
  */
 (() => {
@@ -53,10 +53,27 @@
     return ratio;
   }
 
+  /** How much the page has grown on a big monitor: what is drawn grows the same. */
+  const grown = () => parseFloat(getComputedStyle(root).fontSize) / 16;
+  const NARROW = matchMedia('(max-width: 58.6875em)'), LOW = matchMedia('(max-height: 32.5em) and (min-width: 38.8125em)');
+  /** Zooming in makes the window smaller, and on a big monitor the page follows the window: without this, the zoom would change nothing. */
+  const frame = {};
+  function holdZoom() {
+    root.style.fontSize = '';
+    if (outerWidth !== frame.width || outerHeight !== frame.height) {
+      Object.assign(frame, { width: outerWidth, height: outerHeight, ratio: devicePixelRatio, size: grown() });
+    } else if (devicePixelRatio > frame.ratio) {
+      const size = Math.min(frame.size, innerWidth / 1024);
+      if (size > grown()) root.style.fontSize = `${size * 16}px`;
+    }
+  }
+  holdZoom();
+  addEventListener('resize', holdZoom);
+
   // ---- The course ----
 
-  /** The stars in the order of the page, and what the button that leads to each one says. */
-  const STARS = [
+  /** The activities in the order of the page, and what the button that leads to each one says. */
+  const STEPS = [
     { id: 'inicio' },
     { id: 'equipo', leads: 'asignar un curso' },
     { id: 'seguir', leads: 'seguir donde ibas' },
@@ -66,16 +83,16 @@
     { id: 'datos', leads: 'qué datos recibe' },
     { id: 'certificado', leads: 'el certificado' },
   ];
-  const STORE = 'aula-core-estrellas';
+  const STORE = 'aula-core-flores';
 
   /** Kept in the order in which they were lit. */
   const lit = new Set();
-  const isDone = () => lit.size === STARS.length;
+  const isDone = () => lit.size === STEPS.length;
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
-      for (const id of Array.isArray(saved) ? saved : []) if (STARS.some(item => item.id === id)) lit.add(id);
-    } catch { /* A browser that blocks storage only forgets the stars. */ }
+      for (const id of Array.isArray(saved) ? saved : []) if (STEPS.some(item => item.id === id)) lit.add(id);
+    } catch { /* A browser that blocks storage only forgets the flowers. */ }
   }
   function save() {
     try {
@@ -115,143 +132,94 @@
     return wake;
   }
 
-  // ---- Sound: the last star plays a cut of «Alma llanera» on a cuatro, with bass and maracas ----
+  // ---- Sound: the last flower plays a cut of «Alma llanera», with recorded instruments ----
 
-  /** Pedro Elías Gutiérrez, 1914: the opening line, an answer and the cadence. [beat, note, beats]. */
-  const MELODY = [
-    [2, 69, 1], [3, 74, 1.5], [4.5, 73, 0.5], [5, 76, 0.5], [5.5, 74, 0.5], [6, 78, 1.5], [7.5, 76, 0.5], [8, 74, 0.5], [8.5, 73, 0.5],
-    [9, 76, 1.5], [10.5, 74, 0.5], [11, 73, 0.5], [11.5, 71, 0.5], [12, 73, 4],
-    [19, 69, 1], [20, 69, 0.5], [20.5, 69, 0.5], [21, 71, 1], [22, 67, 1], [23, 67, 0.5], [23.5, 67, 0.5], [24, 69, 1], [25, 66, 1],
-    [28, 67, 1], [29, 64, 1], [30, 62, 3],
-  ];
-  const BEAT = 60 / 204;
-  /** One chord for each bar of three beats. */
-  const HARMONY = 'DADEAAAGDAD';
-  /** The four strings, «cam, bur, pin, tón», and the frets of each chord. */
-  const STRINGS = [57, 62, 66, 59];
-  const FRETS = { D: [0, 0, 0, 3], A: [0, 2, 1, 2], G: [2, 0, 1, 0], E: [2, 2, 1, 0] };
-  const STROKES = [[0, 0.2, 1], [0.5, 0.1, -1], [1.5, 0.15, -1], [2, 0.12, 1]];
-  const BASS = { D: [50, 45], A: [45, 52], G: [43, 50], E: [40, 47] };
-  const SHAKES = [0.05, 0.018, 0.03, 0.018, 0.042, 0.026];
-  const LOUD = 0.7;
-
-  let audio = null, master = null, maraca = null;
+  let audio = null, music = null, voice = null, wish = null;
   let soundOn = true;
-  /** Safari only opens the sound inside a touch, so the touch that may light the last star opens it. */
+  /** Safari only opens the sound inside a touch, so the touch that may open the last flower opens it. */
   function openSound() {
     if (!window.AudioContext) return false;
-    if (!audio) {
-      audio = new AudioContext();
-      const limit = audio.createDynamicsCompressor();
-      master = audio.createGain();
-      master.gain.value = LOUD;
-      master.connect(limit).connect(audio.destination);
-    }
+    audio ??= new AudioContext();
     if (audio.state !== 'running') audio.resume().catch(() => {});
     return true;
   }
-  const strings = new Map();
-  /** One plucked string (Karplus-Strong), kept for the next time it sounds. */
-  function string(note) {
-    if (!strings.has(note)) {
-      const rate = audio.sampleRate;
-      const period = Math.round(rate / (440 * 2 ** ((note - 69) / 12)) - 0.5);
-      const buffer = audio.createBuffer(1, Math.floor(rate * 1.9), rate);
-      const data = buffer.getChannelData(0);
-      const noise = seeded(note);
-      let soft = 0;
-      for (let i = 0; i < period; i++) { soft += ((noise() * 2 - 1) - soft) * 0.62; data[i] = soft; }
-      for (let i = period; i < data.length; i++) data[i] = (data[i - period] + data[Math.max(0, i - period - 1)]) * 0.4982;
-      // A period is a whole number of samples: the speed corrects the rest of the tuning.
-      strings.set(note, { buffer, speed: (440 * 2 ** ((note - 69) / 12) * (period + 0.5)) / rate });
+  /** The music travels in a file of its own, and only to whoever is about to hear it. */
+  function loadMusic() {
+    if (!music) {
+      music = new Promise((resolve, reject) => {
+        const file = document.createElement('script');
+        file.src = 'cancion.js';
+        file.onload = () => resolve(window.Cancion);
+        file.onerror = () => { file.remove(); reject(); };
+        document.head.append(file);
+      }).then(async pieces => {
+        // Decoded apart from the player, which a browser keeps closed until the first touch.
+        const reader = new OfflineAudioContext(2, 1, 48000);
+        const read = base64 => reader.decodeAudioData(Uint8Array.from(atob(base64), letter => letter.charCodeAt(0)).buffer);
+        const [song, tuning] = await Promise.all([read(pieces.song), read(pieces.tuning)]);
+        return { song, tuning };
+      });
+      music.catch(() => { music = null; });
     }
-    return strings.get(note);
-  }
-  const ringing = new Set();
-  function sound(buffer, gain, at, length, into = master) {
-    const source = audio.createBufferSource();
-    source.buffer = buffer;
-    source.connect(gain).connect(into);
-    source.start(at);
-    source.stop(at + length);
-    ringing.add(source);
-    source.onended = () => {
-      ringing.delete(source);
-      if (!ringing.size) root.classList.remove('is-singing');
-    };
-    return source;
-  }
-  function pluck(note, at, volume, length = 1.8) {
-    const { buffer, speed } = string(note);
-    const gain = audio.createGain();
-    gain.gain.setValueAtTime(volume, at);
-    gain.gain.setValueAtTime(volume, at + length * 0.6);
-    gain.gain.exponentialRampToValueAtTime(0.0008, at + length);
-    sound(buffer, gain, at, length).playbackRate.value = speed;
-  }
-  function strum(chord, at, volume, direction, length = 0.75) {
-    FRETS[chord].forEach((fret, i) => pluck(STRINGS[i] + fret, at + (direction > 0 ? i : 3 - i) * 0.011, volume, length));
-  }
-  function shake(at, volume) {
-    if (!maraca) {
-      const seeds = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.07), audio.sampleRate);
-      const noise = seeded(3);
-      seeds.getChannelData(0).forEach((_, i, data) => { data[i] = noise() * 2 - 1; });
-      const thin = audio.createBiquadFilter();
-      thin.type = 'highpass';
-      thin.frequency.value = 5200;
-      thin.connect(master);
-      maraca = { seeds, thin };
-    }
-    const gain = audio.createGain();
-    gain.gain.setValueAtTime(0.0001, at);
-    gain.gain.linearRampToValueAtTime(volume, at + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0004, at + 0.065);
-    sound(maraca.seeds, gain, at, 0.07, maraca.thin);
+    return music;
   }
   function silence() {
-    if (!ringing.size) return;
-    master.gain.setTargetAtTime(0, audio.currentTime, 0.02);
-    for (const source of ringing) source.stop(audio.currentTime + 0.1);
+    wish = null;
+    root.classList.remove('is-singing');
+    if (!voice) return;
+    voice.volume.gain.setTargetAtTime(0, audio.currentTime, 0.04);
+    voice.source.stop(audio.currentTime + 0.25);
+    voice = null;
   }
-  function play() {
+  function play(piece) {
     silence();
-    const start = audio.currentTime + 0.14;
-    master.gain.cancelScheduledValues(start - 0.02);
-    master.gain.setValueAtTime(LOUD, start - 0.02);
-    const from = MELODY[0][0], end = HARMONY.length - 1;
-    const at = beat => start + (beat - from) * BEAT;
-    for (const [beat, note, beats] of MELODY) pluck(note, at(beat), 0.42, clamp(beats * BEAT * 1.6, 0.5, 1.8));
-    [...HARMONY].forEach((chord, bar) => {
-      // The last bar is one chord that rings.
-      const plays = beat => bar * 3 + beat >= from && (bar < end || !beat);
-      BASS[chord].forEach((note, i) => { if (plays(i * 2)) pluck(note, at(bar * 3 + i * 2), 0.3, bar < end ? 0.8 : 1.8); });
-      for (const [beat, volume, direction] of STROKES) if (plays(beat)) strum(chord, at(bar * 3 + beat), volume, direction, bar < end ? 0.75 : 1.8);
-      SHAKES.forEach((volume, i) => { if (plays(i / 2)) shake(at(bar * 3 + i / 2), volume); });
-    });
+    const source = audio.createBufferSource(), volume = audio.createGain();
+    source.buffer = piece;
+    source.connect(volume).connect(audio.destination);
+    source.onended = () => {
+      if (voice?.source !== source) return;
+      voice = null;
+      root.classList.remove('is-singing');
+    };
+    voice = { source, volume };
+    source.start();
     root.classList.add('is-singing');
   }
-  function sing() {
+  /** A browser that keeps the sound closed opens it with some later touch: by then the music is out of place. */
+  function perform(name, patience, { started, failed } = {}) {
     if (!soundOn || !openSound()) return;
-    const asked = performance.now();
-    // A browser that keeps the sound closed opens it with some later touch: by then the song is out of place.
-    audio.resume().then(() => { if (soundOn && performance.now() - asked < 1500) play(); }, () => {});
+    const until = performance.now() + patience, mine = wish = {};
+    Promise.all([loadMusic(), audio.resume()]).then(([pieces]) => {
+      if (wish !== mine) return;
+      wish = null;
+      if (performance.now() > until) return;
+      play(pieces[name]);
+      started?.();
+    }, () => {
+      if (wish !== mine) return;
+      wish = null;
+      failed?.();
+    });
   }
+  const PLAYS = ' Suena «Alma llanera»: la detienes con el botón Música o con Escape.';
+  function sing(patience = 1500) {
+    const button = $('[data-song]'), status = $('[data-announce]');
+    perform('song', patience, {
+      started() {
+        button.textContent = 'Oír «Alma llanera»';
+        status.textContent = status.textContent.replace(PLAYS, '') + PLAYS;
+      },
+      failed() { button.textContent = 'No se pudo cargar la música. Probar otra vez'; },
+    });
+  }
+  /** «Cam, bur, pin, tón»: how a cuatro is tuned, to answer whoever turns the sound on. */
+  const tune = () => perform('tuning', 5000);
   function setSound(on) {
     soundOn = on;
     $('[data-sound]').setAttribute('aria-pressed', String(on));
     if (!on) return silence();
     // An iPhone in silent mode mutes a page's music unless it says that it is what the person asked for.
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
-  }
-  /** «Cam, bur, pin, tón»: how a cuatro is tuned, to answer whoever turns the sound on. */
-  function tune() {
-    if (!openSound()) return;
-    const start = audio.currentTime + 0.14;
-    master.gain.cancelScheduledValues(0);
-    master.gain.setValueAtTime(LOUD, audio.currentTime);
-    STRINGS.forEach((note, i) => pluck(note, start + i * 0.23, 0.42));
-    strum('D', start + 4 * 0.23 + 0.2, 0.2, 1, 1.4);
   }
 
   // ---- Macaws in the air: every bird follows a curve through the picture ----
@@ -326,10 +294,12 @@
     };
   }
 
-  // ---- The sky: a wall of bars that turn, with the night on one face and the dawn on the other ----
+  // ---- The sky: a screen of fine threads in front of the night, each one a slit through which the dawn is seen ----
 
   /** The ridge from west to east: the Humboldt hotel, the two peaks of the Silla and Naiguatá. */
   const RIDGE = [0.34, 0.38, 0.45, 0.5, 0.58, 0.63, 0.57, 0.5, 0.48, 0.53, 0.61, 0.7, 0.82, 0.88, 0.8, 0.73, 0.79, 0.91, 0.98, 0.9, 0.79, 0.73, 0.71, 0.77, 0.87, 0.95, 1, 0.94, 0.85, 0.77, 0.72, 0.68];
+  const FAR_RIDGE = [0.5, 0.62, 0.7, 0.6, 0.72, 0.86, 0.78, 0.66, 0.8, 0.95, 0.82, 0.7, 0.76, 0.66];
+  const HILL = [0.6, 0.4, 0.7, 0.5, 0.35, 0.6, 0.8, 0.5, 0.65, 0.45, 0.7, 0.55];
   function ridgeAt(x, points = RIDGE) {
     const at = clamp(x, 0, 1) * (points.length - 1);
     const i = Math.min(points.length - 2, Math.floor(at));
@@ -344,50 +314,120 @@
     [[-0.3, 0.62, 12], [0.12, 0.5, 14.5], [0.5, 0.4, 14.5], [0.9, 0.44, 12], [1.45, 0.4, 8]],
     [[1.4, 0.52, 10], [0.86, 0.42, 14], [0.44, 0.42, 19], [0.22, 0.5, 32], [0.36, 0.53, 64]],
   ];
+  /** How far the light reaches with 0 to 7 flowers, in radii of the moon: where it stops being whole and where it ends. */
+  const LIGHT = [[-1.1, 1.5], [-0.35, 1.85], [0, 2.15], [0.35, 2.45], [0.75, 2.75], [1, 3.05], [1.25, 3.45], [1.55, 4]];
+  /** The threads barely change along their height: they are drawn this many times shorter, and stretched. */
+  const SHORT = 5;
+  /** A colour on the way from the night to the dawn, through the one of the first light. */
+  function tint(colors, light) {
+    const at = clamp(light, 0, 1) * 2, i = at < 1 ? 0 : 1;
+    const [a, b] = [colors[i], colors[i + 1]].map(hex => [1, 3, 5].map(n => parseInt(hex.slice(n, n + 2), 16)));
+    return `rgb(${a.map((n, k) => Math.round(n + (b[k] - n) * (at - i))).join()})`;
+  }
 
   const skies = [];
   function createSky(canvas, { text, openness, arc, full = false }) {
     const context = canvas.getContext('2d', { alpha: false });
-    const night = document.createElement('canvas');
-    const dawn = document.createElement('canvas');
+    const [night, dawn, wall, front, earlier, slits, sides] = Array.from({ length: 7 }, () => document.createElement('canvas'));
+    const screen = wall.getContext('2d');
     const flock = createFlock();
-    const pointer = { x: -1, power: 0, target: 0 };
-    let width = 0, height = 0, base = 0, ratio = 1, cells = [], born = 0, sun = null, words = null, narrow = false;
-    let next = 1.3, turn = 0, detail = 2, late = 0, last = 0, before = null, risen = -9;
+    const pointer = { x: -1, y: 0, power: 0, target: 0, phase: 0 };
+    let width = 0, height = 0, base = 0, ratio = 1, born = 0, sun = null, words = null, narrow = false, unit = 1;
+    let next = 1.3, turn = 0, detail = 2, late = 0, last = 0, before = null, risen = -99;
+    let grid = null, disc = null, range = null, light = null, moonlight = null, crest = 0;
+    let shown = 0, day = 0, dressed = -1, blend = 1, soil = 0;
 
+    /** How much of the light passes: nothing behind the words, all of it from the sun on, along a curve that follows its shape. */
+    function veil(x, y) {
+      if (full || narrow) return 1;
+      const from = words.right + 14 * unit, to = sun.x - sun.r * 0.5;
+      return x < from ? 0 : smooth(clamp((x - from) / (to - from) - 0.13 * ((y - sun.y) / sun.r) ** 2, 0, 1));
+    }
+
+    /** The threads go by the pixels of the screen, so that all of them are equally sharp. */
+    function string() {
+      const pitch = Math.max(5, Math.round(clamp(width / 150, 7, 9.4 * unit) * ratio));
+      const step = Math.max(10, Math.round(21 * unit * ratio));
+      const foot = (base - sun.span * 0.055) * ratio;
+      const middle = Math.round(sun.x * ratio) + (pitch % 2) / 2;
+      const before = Math.ceil(middle / pitch);
+      const columns = before + Math.ceil((canvas.width - middle) / pitch) + 1;
+      const rows = Math.ceil(foot / step) + 1;
+      const make = () => new Float32Array(columns * rows);
+      grid = { pitch, step, columns, rows, xs: new Float32Array(columns), ys: new Float32Array(rows), far: make(), veils: make(), left: 0, stirred: null, dawn: make(), west: make(), east: make(), none: make(), most: 0 };
+      for (let j = 0; j < rows; j++) grid.ys[j] = Math.min(foot, j * step);
+      for (let i = 0; i < columns; i++) {
+        const x = grid.xs[i] = middle + (i - before) * pitch;
+        for (let j = 0; j < rows; j++) {
+          const q = grid.far[i * rows + j] = Math.hypot(x / ratio - sun.x, grid.ys[j] / ratio - sun.y) / sun.r;
+          grid.veils[i * rows + j] = veil(x / ratio, grid.ys[j] / ratio);
+          if (q > grid.most) grid.most = q;
+        }
+      }
+      const first = Math.floor(grid.veils.findIndex(share => share > 0) / rows);
+      grid.left = clamp(Math.floor(grid.xs[first] - pitch), 0, canvas.width);
+      for (const strip of [slits, sides]) {
+        strip.width = canvas.width;
+        strip.height = Math.ceil(canvas.height / SHORT);
+      }
+    }
+    /** Fills every thread at once: long spindles that go `west` and `east` of their axis, in pixels. */
+    function weave(c, west, east, fill, from = 0, to = canvas.width) {
+      const { columns, rows, xs, ys } = grid;
+      c.fillStyle = fill;
+      c.beginPath();
+      for (let i = 0; i < columns; i++) {
+        const x = xs[i], at = i * rows;
+        if (x < from - grid.pitch || x > to + grid.pitch) continue;
+        for (let j = 0; j < rows; j++) {
+          if (west[at + j] + east[at + j] < 0.02) continue;
+          const top = j;
+          while (j + 1 < rows && west[at + j + 1] + east[at + j + 1] >= 0.02) j++;
+          c.moveTo(x, ys[Math.max(0, top - 1)]);
+          // Where the width does not change, two points are enough.
+          for (let k = top; k <= j; k++) if (k === top || k === j || east[at + k] !== east[at + k - 1] || east[at + k] !== east[at + k + 1]) c.lineTo(x + east[at + k], ys[k]);
+          c.lineTo(x, ys[Math.min(rows - 1, j + 1)]);
+          for (let k = j; k >= top; k--) if (k === top || k === j || west[at + k] !== west[at + k - 1] || west[at + k] !== west[at + k + 1]) c.lineTo(x - west[at + k], ys[k]);
+          c.closePath();
+        }
+      }
+      c.fill();
+    }
+
+    function ground(c, foot, points, bottom, rise, fill) {
+      c.fillStyle = fill;
+      c.beginPath();
+      c.moveTo(0, foot);
+      for (let x = 0; x <= width + 3; x += 3) c.lineTo(x, foot - sun.span * (bottom + rise * ridgeAt(x / width, points)));
+      c.lineTo(width, foot);
+      c.fill();
+    }
     function paint(target, isDawn) {
       target.width = canvas.width;
       target.height = Math.round(base * ratio);
       const c = target.getContext('2d', { alpha: false });
+      c.fillStyle = isDawn ? '#ff8c6b' : '#0e2f7a';
+      c.fillRect(0, 0, target.width, target.height);
+      // The halos are threads too: each colour thins out over the one behind it.
+      const halos = isDawn
+        ? [[4.6, 2.4, '#ffa27c'], [3.5, 1.9, '#ffb98a'], [2.6, 1.4, '#ffd19a'], [1.85, 1, '#ffe5b0']]
+        : [[3.3, 1.2, '#12388c'], [2.05, 0.9, '#1a4aa6']];
+      for (const [end, whole, fill] of halos) {
+        const { far, veils, pitch, dawn: half } = grid;
+        for (let n = 0; n < far.length; n++) half[n] = smooth(clamp((end - far[n]) / (end - whole), 0, 1)) * (isDawn ? 1 : veils[n]) * (pitch / 2 + 0.3);
+        weave(c, half, half, fill);
+      }
       c.scale(ratio, ratio);
       const { x: sx, y: sy, r, span } = sun;
       const rand = seeded(11);
-      const ground = (points, foot, rise, fill, shift = 0) => {
-        c.fillStyle = fill;
-        c.beginPath();
-        c.moveTo(0, base);
-        for (let x = 0; x <= width + 3; x += 3) c.lineTo(x, base - span * (foot + rise * ridgeAt((x / width + shift) % 1, points)));
-        c.lineTo(width, base);
-        c.fill();
-      };
-      c.fillStyle = isDawn ? '#ff8c6b' : '#0e2f7a';
-      c.fillRect(0, 0, width, base);
-      const halos = isDawn
-        ? [[3.4, '#ffa27c'], [2.6, '#ffb98a'], [1.95, '#ffd19a'], [1.42, '#ffe5b0']]
-        : [[2.5, '#12388c'], [1.62, '#17459f']];
-      for (const [scale, fill] of halos) {
-        c.fillStyle = fill;
-        c.beginPath();
-        c.arc(sx, sy, r * scale, 0, Math.PI * 2);
-        c.fill();
-      }
       if (!isDawn) {
         c.fillStyle = '#c7d5fb';
         for (let i = 0; i < 130; i++) {
-          const size = rand() < 0.2 ? 2.6 : 1.6;
+          const size = (rand() < 0.2 ? 2.6 : 1.6) * unit;
           const x = rand() * width, y = rand() * (base - span * 0.4);
           // A dot next to a letter reads as an accent.
-          if (x > words.left - 14 && x < words.right + 14 && y > words.top - 14 && y < words.bottom + 14) continue;
+          const gap = 14 * unit;
+          if (x > words.left - gap && x < words.right + gap && y > words.top - gap && y < words.bottom + gap) continue;
           c.fillRect(x, y, size, size);
         }
       }
@@ -403,8 +443,8 @@
           c.fill();
         }
       }
-      ground([0.5, 0.62, 0.7, 0.6, 0.72, 0.86, 0.78, 0.66, 0.8, 0.95, 0.82, 0.7, 0.76, 0.66], 0.2, 0.26, isDawn ? '#4fae83' : '#0c2b72');
-      ground(RIDGE, 0.13, 0.35, isDawn ? '#0b6b4b' : '#0a2360');
+      ground(c, base, FAR_RIDGE, 0.2, 0.26, isDawn ? '#4fae83' : '#0c2b72');
+      ground(c, base, RIDGE, 0.13, 0.35, isDawn ? '#0b6b4b' : '#0a2360');
       // The Humboldt hotel, the round tower on the ridge.
       const hx = width * (5 / (RIDGE.length - 1));
       const hy = base - span * (0.13 + 0.35 * RIDGE[5]);
@@ -417,35 +457,58 @@
         c.fillStyle = isDawn ? '#b9785a' : '#ffd76a';
         for (let i = 0; i < floors - 1; i++) c.fillRect(hx - hw / 2 + 1, hy - floors * floor + floor * (i + 0.45), hw - 2, floor * 0.42);
       }
-      ground([0.6, 0.4, 0.7, 0.5, 0.35, 0.6, 0.8, 0.5, 0.65, 0.45, 0.7, 0.55], 0.06, 0.12, isDawn ? '#07402f' : '#061845');
-      // The same city and the same araguaneyes on both faces: dark and lit, then white and in bloom.
+    }
+
+    const HILLS = ['#061845', '#0a3040', '#07402f'];
+    /** Under the picture of a phone go the words: their ground stays blue until the sun is out. */
+    const soilAt = level => smooth(clamp(level * 2 - 1, 0, 1));
+    /** The hill, the araguaneyes and the city, whole in front of the threads: the light reaches them one by one, from the sun to the sides. */
+    function dress(level) {
+      const { x: sx, span, r } = sun;
+      const scale = narrow ? 0.72 : unit;
+      const tall = span * 0.19 + 45 * scale;
+      crest = Math.max(0, Math.floor((base - tall) * ratio));
+      front.width = canvas.width;
+      front.height = night.height - crest;
+      const c = front.getContext('2d');
+      c.scale(ratio, ratio);
+      const foot = front.height / ratio;
+      const from = words.left + (words.right - words.left) * 0.6;
+      const lightAt = x => clamp(level * 2 - Math.abs(x - sx) / Math.max(sx, width - sx), 0, 1) * (full || narrow ? 1 : smooth(clamp((x - from) / (sx - r - from), 0, 1)));
+      let fill = tint(HILLS, soilAt(level));
+      if (!narrow) {
+        fill = c.createLinearGradient(0, 0, width, 0);
+        for (let i = 0; i <= 16; i++) fill.addColorStop(i / 16, tint(HILLS, lightAt((i / 16) * width)));
+      }
+      ground(c, foot, HILL, 0.06, 0.12, fill);
       const place = seeded(29);
-      const scale = narrow ? 0.72 : 1;
       for (let x = place() * 30; x < width; x += (34 + place() * 70) * scale) {
         const s = (6 + place() * 5) * scale;
-        const y = base - span * (0.055 + 0.1 * place());
-        c.fillStyle = isDawn ? '#3d2a1c' : '#04102f';
+        const y = foot - span * (0.055 + 0.1 * place());
+        const bright = lightAt(x);
+        c.fillStyle = tint(['#04102f', '#1c1a2c', '#3d2a1c'], bright);
         c.fillRect(x - s * 0.16, y - s * 1.6, s * 0.32, s * 1.8);
         for (const [dx, dy, k] of [[-0.85, -1.7, 0.72], [0.85, -1.7, 0.72], [0, -1.5, 0.8], [0.35, -2.4, 0.78], [-0.4, -2.5, 0.74]]) {
-          c.fillStyle = isDawn ? (dy < -2.4 ? '#ffd95e' : '#ffc21a') : '#0c2b72';
+          c.fillStyle = tint(['#0c2b72', '#a8702f', dy < -2.4 ? '#ffd95e' : '#ffc21a'], bright);
           c.beginPath();
           c.arc(x + dx * s, y + dy * s, s * k, 0, Math.PI * 2);
           c.fill();
         }
       }
-      const walls = isDawn ? ['#fff6e6', '#ffe3c2', '#ffd2ae', '#f4c7a0'] : ['#04102f', '#061845', '#0a2054'];
+      const walls = [['#04102f', '#7d3a5e', '#fff6e6'], ['#061845', '#a34e58', '#ffe3c2'], ['#0a2054', '#8e4460', '#ffd2ae'], ['#04102f', '#b8605a', '#f4c7a0']];
       const u = scale;
       for (let x = -8, n = 0; x < width; n++) {
         const columns = 2 + Math.floor(place() * 4);
         const rows = 2 + Math.floor(place() * place() * 8);
         const w = (columns * 8 + 5) * u, h = (rows * 9 + 5) * u;
-        c.fillStyle = walls[n % walls.length];
-        c.fillRect(x, base - h, w, h);
+        const bright = lightAt(x + w / 2);
+        const on = tint(['#ffd76a', '#ffd76a', '#c4835c'], bright), off = tint(['#12306f', '#5e2d58', '#c4835c'], bright);
+        c.fillStyle = tint(walls[n % walls.length], bright);
+        c.fillRect(x, foot - h, w, h);
         for (let row = 0; row < rows; row++) {
           for (let column = 0; column < columns; column++) {
-            const on = place() < 0.55;
-            c.fillStyle = isDawn ? '#c4835c' : on ? '#ffd76a' : '#12306f';
-            c.fillRect(x + (4 + column * 8) * u, base - h + (4 + row * 9) * u, 4 * u, 5 * u);
+            c.fillStyle = place() < 0.55 ? on : off;
+            c.fillRect(x + (4 + column * 8) * u, foot - h + (4 + row * 9) * u, 4 * u, 5 * u);
           }
         }
         x += w + (place() < 0.2 ? 14 : 2) * u;
@@ -456,37 +519,176 @@
       const box = canvas.getBoundingClientRect();
       if (!box.width) return;
       ratio = fit(canvas, detail);
+      unit = grown();
       width = box.width;
       height = box.height;
       const rect = text().getBoundingClientRect();
       words = { left: rect.left - box.left, right: rect.right - box.left, top: rect.top - box.top, bottom: rect.bottom - box.top };
       // A phone on its side has no room above the words: it uses the picture of a computer.
-      const low = innerHeight <= 520 && width > 620;
-      narrow = width < 940 && !low;
+      const low = LOW.matches;
+      narrow = NARROW.matches && !low;
       // On a phone the picture goes above the words and its ground is their background.
       base = narrow ? words.top - 18 : height;
       const span = narrow ? Math.min(base * 0.8, width * 0.7) : height * 0.94;
-      // Beside the words, the moon takes no more than the room they leave to it and to its arc of stars.
+      // Beside the words, the moon takes no more than the room they leave to it and to its branch.
       const r = narrow ? Math.min(base * 0.2, width * 0.17) : Math.min(span * (low ? 0.19 : 0.25), width * 0.165, (width - words.right) / 3);
       const reach = r * (narrow ? 1.55 : 1.5);
       sun = { x: narrow ? width * 0.5 : Math.max(width * 0.72, words.right + r * 1.5), y: narrow ? Math.max(base - span * 0.52, 92 + reach) : height - span * 0.52, r, span, reach };
+      string();
       paint(night, false);
       paint(dawn, true);
-      const cell = clamp(width / 80, 12, 21);
-      const rand = seeded(5);
-      // The bars never pass behind the words: under them they stop at different heights, and beside them they climb.
-      const steps = [0.66, 0.5, 0.36, 0.24, 0.14, 0.06];
-      cells = [];
-      for (let x = 0; x < width; x += cell) {
-        const past = Math.floor((x - words.right - 18) / cell);
-        const top = narrow || full ? 0 : past < 0 ? words.bottom + 18 + rand() * 46 : height * (steps[past] ?? 0);
-        cells.push({ x, width: Math.min(cell, width - x), top, open: 0, west: x + cell / 2 < sun.x, moon: Math.abs(x + cell / 2 - sun.x) < r * 1.12 });
+      wall.width = night.width;
+      wall.height = night.height;
+      light = screen.createPattern(dawn, 'no-repeat');
+      moonlight = screen.createPattern(night, 'no-repeat');
+      // The part of the moon that the mountains leave to be seen, which no thread crosses.
+      disc = new Path2D();
+      const skyline = x => base - span * Math.max(0.2 + 0.26 * ridgeAt(x / width, FAR_RIDGE), 0.13 + 0.35 * ridgeAt(x / width));
+      range = new Path2D();
+      range.moveTo(0, wall.height);
+      for (let x = 0; x <= width + 3; x += 3) range.lineTo(x * ratio, skyline(x) * ratio);
+      range.lineTo(canvas.width, wall.height);
+      const edge = [];
+      for (let a = 0; a < 180; a++) {
+        const x = sun.x + r * Math.cos(a * 2 * RAD), y = sun.y + r * Math.sin(a * 2 * RAD);
+        edge.push([x * ratio, Math.min(y, skyline(x)) * ratio]);
       }
+      edge.forEach(([x, y], i) => (i ? disc.lineTo(x, y) : disc.moveTo(x, y)));
+      dressed = -1;
       arc?.(sun);
       render(performance.now() / 1000, true);
     }
 
-    const EDGES = ['#ffc21a', '#ff6b4a', '#4fd0da'];
+    const ring = (q, at, thick) => Math.exp(-(((q - at) / thick) ** 2));
+    /** Opens each thread to the light around it, and lays its two side threads where it leaves them room. */
+    function open(seconds, now, still) {
+      const { far, veils, xs, ys, rows, columns, pitch, most } = grid;
+      const since = now - risen, rising = since < 3.6;
+      const at = clamp(shown, 0, 1) * 8, i0 = Math.min(6, Math.floor(at));
+      let [whole, end] = [0, 1].map(n => LIGHT[i0][n] + (LIGHT[i0 + 1][n] - LIGHT[i0][n]) * Math.min(1, at - i0));
+      if (at > 7) { whole += (most - whole) * (at - 7); end += (most * 1.3 - end) * (at - 7); }
+      // The waves that leave the sun: one when the page opens, three with the last flower, and from time to time.
+      const waves = [];
+      if (rising) {
+        // The light holds its breath, and opens from the sun outwards.
+        const k = clamp((since - 0.3) / 1.45, 0, 1), start = 2 - 0.9 * smooth(clamp(since / 0.3, 0, 1));
+        whole = start + (most + 0.4 - start) * k * k * (1.6 - 0.6 * k);
+        end = whole + 1.5;
+        for (const wait of [0.75, 1.2, 1.65]) if (since > wait) waves.push([(since - wait) * most * 0.62, 0.5, 0.85 - wait * 0.22]);
+      } else if (!still) {
+        const first = seconds - 0.35, again = (seconds % 13) - 7;
+        if (first > 0 && first < 3.2) waves.push([0.8 + first * 1.25, 0.42, 0.62 * smooth(1 - first / 3.2)]);
+        else if (seconds > 7 && at > 0.5 && again > 0 && again < 5) waves.push([0.8 + again * most * 0.2, 0.6, 0.3 * (1 - again / 5)]);
+      }
+      const near = pointer.power > 0.01 ? pointer.power * 0.62 : 0;
+      const px = pointer.x * width * ratio, py = pointer.y * base * ratio, spread = (sun.r * ratio * 0.95) ** 2;
+      const time = still ? 1.2 : seconds * 0.35 + pointer.phase;
+      const fill = 0.8 + 0.22 * smooth(clamp(at - 6, 0, 1));
+      const half = pitch / 2;
+      let isWhole = true, west = columns, east = -1, top = rows, bottom = -1;
+      for (let i = 0; i < columns; i++) {
+        const x = xs[i];
+        for (let j = 0, n = i * rows; j < rows; j++, n++) {
+          const q = far[n], veiled = veils[n];
+          let s = veiled && q < end ? (q <= whole ? 1 : smooth((end - q) / (end - whole))) : 0;
+          if (veiled) {
+            if (s > 0 && s < 1) s += 0.34 * s * (1 - s) * Math.sin(q * 5.2 - time * 2.2);
+            for (const [front, thick, force] of waves) if (Math.abs(q - front) < thick * 2.4) s += force * ring(q, front, thick) * ((rising ? 0.36 : 0.62) - s);
+            if (near) s += near * Math.exp(-((x - px) ** 2 + (ys[j] - py) ** 2) / spread) * (0.6 - s);
+            s *= veiled;
+          }
+          if (s < 0.004) { grid.dawn[n] = grid.west[n] = grid.east[n] = 0; isWhole = false; continue; }
+          if (s > 0.985) { grid.dawn[n] = half + 0.35; grid.west[n] = grid.east[n] = 0; continue; }
+          isWhole = false;
+          if (i < west) west = i;
+          if (i > east) east = i;
+          if (j < top) top = j;
+          if (j > bottom) bottom = j;
+          grid.dawn[n] = s * (half + 0.35);
+          // Which of the two colours wins drifts from thread to thread, as if a second screen beat against this one.
+          const beat = 0.5 + 0.46 * Math.sin(i * 0.23 + ys[j] / rows / 9 + q * 1.3 - time * 2);
+          const room = Math.min(1 - s, s * 1.7) * fill * pitch;
+          grid.west[n] = s * half + room * beat;
+          grid.east[n] = s * half + room * (1 - beat);
+        }
+      }
+      // Outside of this box, every thread is still closed, or already whole.
+      const stirred = east < 0 ? null : [xs[west] - pitch, ys[Math.max(0, top - 1)], xs[east] + pitch, bottom > rows - 3 ? wall.height : ys[bottom + 1]];
+      return { isWhole, stirred, isRising: rising, lively: waves.length > 0 || near > 0 };
+    }
+
+    function hang(seconds, now, still) {
+      const { isWhole, stirred, isRising, lively } = open(seconds, now, still);
+      // The city changes in the whole picture, and the light, in all the threads; at rest, only the threads that move are drawn again.
+      const all = still || blend < 1 || changing;
+      let boxes = [stirred, grid.stirred].filter(Boolean);
+      grid.stirred = stirred;
+      changing = blend < 1;
+      if (all || isRising || turning) boxes = [[0, 0, wall.width, wall.height]];
+      if (!boxes.length) return 0.2;
+      const c = screen, sunny = day > 0.995;
+      const side = (n, pick) => Math.round(pick(...boxes.map(box => box[n])));
+      const left = Math.max(grid.left, side(0, Math.min)), top = Math.max(0, side(1, Math.min));
+      const wide = Math.min(wall.width, side(2, Math.max)) - left, tall = Math.min(wall.height, side(3, Math.max)) - top;
+      c.save();
+      c.beginPath();
+      c.rect(left, top, wide, tall);
+      c.clip();
+      if (isWhole) c.drawImage(dawn, 0, 0);
+      else {
+        for (const [strip, threads] of [[slits, [[grid.dawn, grid.dawn, '#fff']]], [sides, [[grid.west, grid.none, '#3cc4cf'], [grid.none, grid.east, '#ff5a3c']]]]) {
+          const thin = strip.getContext('2d');
+          thin.setTransform(1, 0, 0, 1, 0, 0);
+          thin.clearRect(0, 0, strip.width, strip.height);
+          thin.scale(1, 1 / SHORT);
+          for (const thread of threads) weave(thin, ...thread, left, left + wide);
+        }
+        // From front to back: the slits, the dawn that is seen through them, their side threads and the night.
+        const lay = (picture, how) => { c.globalCompositeOperation = how; c.drawImage(picture, left, top, wide, tall, left, top, wide, tall); };
+        const stretch = (strip, how) => { c.globalCompositeOperation = how; c.drawImage(strip, left, top / SHORT, wide, tall / SHORT, left, top, wide, tall); };
+        c.clearRect(left, top, wide, tall);
+        stretch(slits, 'source-over');
+        lay(dawn, 'source-in');
+        stretch(sides, 'destination-over');
+        lay(night, 'destination-over');
+        c.globalCompositeOperation = 'source-over';
+        // At first the light is only behind the mountain, which wakes up little by little.
+        const asleep = 1 - smooth(clamp(shown * 2.1, 0, 1));
+        if (asleep) {
+          c.globalAlpha = asleep;
+          c.fillStyle = moonlight;
+          c.fill(range);
+          c.globalAlpha = 1;
+        }
+        c.fillStyle = sunny ? light : moonlight;
+        c.fill(disc);
+        if (!sunny && day > 0.005) {
+          // The moon turns into the sun thread by thread, from its centre.
+          c.save();
+          c.clip(disc);
+          c.fillStyle = light;
+          const size = sun.r * ratio;
+          for (const x of grid.xs) {
+            const k = smooth(clamp(day * 2 - Math.abs(x - sun.x * ratio) / size, 0, 1));
+            if (k > 0) c.fillRect(x - (grid.pitch / 2 + 0.35) * k, sun.y * ratio - size, (grid.pitch + 0.7) * k, size * 2);
+          }
+          c.restore();
+        }
+      }
+      if (all) {
+        c.restore();
+        if (left) c.drawImage(night, 0, 0, left, tall, 0, 0, left, tall);
+        if (changing) c.drawImage(earlier, 0, crest);
+        c.globalAlpha = smooth(blend);
+      }
+      c.drawImage(front, 0, crest);
+      c.globalAlpha = 1;
+      if (!all) c.restore();
+      return isRising || turning || changing ? 0 : lively ? 0.03 : 0.045;
+    }
+
+    // Seconds until the next change of the threads: at rest their colours drift so slowly that some twenty times per second are enough.
+    let wait = 0, hung = 0, crossed = false, changing = false, turning = false;
     function render(now, still) {
       if (!width) return;
       if (!born && !still) born = now;
@@ -499,51 +701,46 @@
         if (late > 45 && detail > 1) { detail = 1; resize(); return; }
       }
       const level = openness();
-      // The last star brings the sun out, and the bars turn from it towards the sides.
+      // The last flower brings the sun out, and the light opens from it towards the sides.
       if (before !== null && before < 1 && level === 1 && !still) {
         risen = now;
         next = seconds + 16;
         (narrow ? NARROW_FLIGHTS : WIDE_FLIGHTS).forEach((path, i) => flock.pair(path, i ? 'azul' : 'bandera', now + 1 + i * 2, narrow ? 8 : 10));
       }
       before = level;
-      const sweep = still ? 9 : -0.25 + seconds * 0.55;
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      context.drawImage(night, 0, 0);
-      if (night.height < canvas.height) {
-        context.fillStyle = level > 0.99 ? '#07402f' : '#061845';
-        context.fillRect(0, night.height, canvas.width, canvas.height - night.height);
+      const noon = Number(level > 0.49);
+      if (still) { shown = level; day = noon; soil = soilAt(level); pointer.power = 0; }
+      else {
+        shown = now - risen < 3.6 || Math.abs(level - shown) < 0.001 ? level : shown + (level - shown) * 0.05;
+        if (dressed === level) soil += (soilAt(level) - soil) * 0.05;
+        day = clamp(day + Math.sign(noon - day) * 0.016, Math.min(day, noon), Math.max(day, noon));
+        pointer.power += (pointer.target - pointer.power) * 0.08;
+        if (pointer.power < 0.01 && !pointer.target) pointer.power = 0;
       }
-      pointer.power += (pointer.target - pointer.power) * 0.08;
-      cells.forEach((cell, i) => {
-        const at = (cell.x + cell.width / 2) / width;
-        const wave = Math.sin(i * 0.21 - (still ? 0.9 : seconds * 0.75));
-        const breath = cell.moon ? 0 : 0.03 + 0.05 * wave * Math.abs(wave);
-        const near = pointer.power * Math.exp(-(((at - pointer.x) / 0.13) ** 2));
-        const opening = Math.exp(-(((at - sweep) / 0.2) ** 2));
-        // The moon stays whole at night, and halfway through the course it turns into the sun.
-        const rest = cell.moon ? Number(level >= 0.5) : level;
-        const target = clamp(rest + (1 - rest) * Math.max(breath, near, opening), 0, 1);
-        if (still) cell.open = target;
-        else if (now - risen > Math.abs(at - sun.x / width) * 1.7) cell.open += (target - cell.open) * 0.14;
-        // A square bar seen from the front: each face is as wide as its angle leaves it.
-        const cos = Math.cos((cell.open * Math.PI) / 2), sin = Math.sin((cell.open * Math.PI) / 2);
-        const x = cell.x * ratio, w = cell.width * ratio, y = Math.round(cell.top * ratio), h = night.height - y;
-        const dark = (w * cos) / (cos + sin), light = w - dark;
-        if (light < 0.4 || h <= 0) return;
-        const [xDark, xLight] = cell.west ? [x, x + dark] : [x + light, x];
-        context.drawImage(night, x, y, w, h, xDark, y, dark, h);
-        context.drawImage(dawn, x, y, w, h, xLight, y, light, h);
-        context.globalAlpha = (1 - cos) * 0.55;
-        context.fillStyle = '#020a26';
-        context.fillRect(xDark, y, dark, h);
-        context.globalAlpha = (1 - sin) * 0.5;
-        context.fillStyle = '#8a1f3d';
-        context.fillRect(xLight, y, light, h);
-        context.globalAlpha = sin * cos * 1.8;
-        context.fillStyle = EDGES[i % 3];
-        context.fillRect((cell.west ? xLight : xDark) - ratio * 0.75, y, ratio * 1.5, h);
-        context.globalAlpha = 1;
-      });
+      if (dressed !== level && (still || now - risen > 0.55)) {
+        blend = still || dressed < 0 ? 1 : 0;
+        if (!blend) {
+          earlier.width = front.width;
+          earlier.height = front.height;
+          earlier.getContext('2d').drawImage(front, 0, 0);
+        }
+        dress(level);
+        dressed = level;
+      }
+      blend = Math.min(1, blend + 0.018);
+      const moves = shown !== level || day !== noon;
+      if (still || moves || turning || changing || blend < 1 || now - risen < 3.6 || now - hung > (pointer.power ? 0.03 : wait)) {
+        turning ||= moves;
+        wait = hang(seconds, now, still);
+        turning = moves;
+        hung = now;
+      } else if (!crossed && !flock.flying()) return;
+      crossed = flock.flying() > 0;
+      context.drawImage(wall, 0, 0);
+      if (wall.height < canvas.height) {
+        context.fillStyle = tint(HILLS, soil);
+        context.fillRect(0, wall.height, canvas.width, canvas.height - wall.height);
+      }
       if (still) return;
       if (seconds > next && !flock.flying()) {
         const flights = narrow ? NARROW_FLIGHTS : WIDE_FLIGHTS;
@@ -562,7 +759,11 @@
     };
     host.addEventListener('pointermove', event => {
       if (!width) return;
-      [pointer.x] = at(event);
+      const [x, y] = at(event);
+      // Whoever walks in front of the threads sees their colours change.
+      if (pointer.target) pointer.phase += (x - pointer.x) * 7;
+      pointer.x = x;
+      pointer.y = y;
       pointer.target = 1;
     });
     host.addEventListener('pointerleave', () => { pointer.target = 0; });
@@ -599,7 +800,7 @@
       context.scale(ratio, ratio);
       papers = papers.filter(paper => (paper.life -= passed) > 0);
       for (const paper of papers) {
-        paper.vy += 1150 * passed;
+        paper.vy += paper.fall * passed;
         paper.vx *= 1 - 1.7 * passed;
         paper.vy *= 1 - 1.5 * passed;
         paper.x += paper.vx * passed;
@@ -623,43 +824,81 @@
   addEventListener('resize', () => { if (celebrating) fit(overlay, 1.5); });
   function burst(from, amount) {
     if (!moving) return;
-    const box = from.getBoundingClientRect();
+    const box = from.getBoundingClientRect(), unit = grown();
     for (let i = 0; i < amount; i++) {
       const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.3;
-      const speed = 320 + Math.random() * 620;
+      const speed = (320 + Math.random() * 620) * unit;
       papers.push({
         x: box.left + box.width / 2, y: box.top + box.height / 2, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
-        size: 5 + Math.random() * 6, phase: Math.random() * 6, spin: 3 + Math.random() * 7, life: 1.1 + Math.random() * 0.8, color: PAPERS[i % PAPERS.length],
+        size: (5 + Math.random() * 6) * unit, phase: Math.random() * 6, spin: 3 + Math.random() * 7, life: 1.1 + Math.random() * 0.8, fall: 1150 * unit, color: PAPERS[i % PAPERS.length],
       });
     }
     celebrate();
   }
 
-  // ---- Stars ----
+  // ---- Flowers: each activity opens one in the header and a bunch on the branch ----
 
-  const hudStars = $('.hud__stars');
-  const arc = $('.arc');
-  function star(parent, properties = {}) {
+  const hudFlowers = $('.hud__flowers');
+  function flower(parent) {
     const svg = draw('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, parent);
-    draw('use', { href: '#star' }, svg);
-    for (const [key, value] of Object.entries(properties)) svg.style.setProperty(key, value);
+    draw('use', { href: '#flower' }, svg);
     return svg;
   }
-  STARS.forEach((_, i) => {
-    star(hudStars, { '--dip': (Math.abs(i - 3.5) ** 2 * 0.55).toFixed(1) });
-    star(arc, { '--n': i });
-  });
+  for (const _ of STEPS) flower(hudFlowers);
 
-  /** What follows a lesson: a star that is still off, first the ones below. */
+  /** The limbs of the branch, in hundredths of the radius of the moon: x, y and thickness. */
+  const LIMBS = [
+    [[640, -262, 17], [440, -212, 14], [300, -164, 11.5], [196, -128, 9.5], [104, -108, 8], [22, -70, 6.5], [-54, -68, 5], [-112, -44, 3.4], [-164, -58, 1.6]],
+    [[196, -128, 6], [178, -88, 4.6], [186, -48, 3.2], [168, -18, 1.6]],
+    [[104, -108, 5.5], [88, -124, 4], [84, -138, 2.6], [74, -148, 1.4]],
+    [[22, -70, 4.6], [10, -36, 3.4], [22, -10, 2.4], [14, 12, 1.4]],
+    [[-54, -68, 3.8], [-70, -102, 2.8], [-62, -130, 1.5]],
+  ];
+  /** Where each bunch grows, its size and its turn, in the order in which they open. */
+  const BUNCHES = [
+    [16, 6, 0.5, 170], [170, -26, 0.5, 14], [76, -142, 0.42, -20], [-160, -62, 0.5, -34],
+    [142, -122, 0.52, 30], [-62, -122, 0.48, 8], [-104, -50, 0.44, 210], [44, -80, 0.6, -8],
+  ];
+  const branches = $$('.branch').map(svg => {
+    const wood = LIMBS.map(limb => {
+      const sides = [[], []];
+      for (let i = 0; i <= 28; i++) {
+        const t = i / 28, [x, y, thick] = spline(limb, t), [x0, y0] = spline(limb, Math.max(0, t - 0.01)), [x1, y1] = spline(limb, Math.min(1, t + 0.01));
+        const long = Math.hypot(x1 - x0, y1 - y0) || 1;
+        for (const side of [0, 1]) sides[side].push(`${(x + ((side ? 1 : -1) * (y1 - y0) * thick) / 2 / long).toFixed(1)} ${(y - ((side ? 1 : -1) * (x1 - x0) * thick) / 2 / long).toFixed(1)}`);
+      }
+      return `M${sides[0].join('L')}L${sides[1].reverse().join('L')}Z`;
+    });
+    draw('path', { class: 'branch__wood', d: wood.join('') }, svg);
+    const bunches = BUNCHES.map(([x, y, size, turn]) => {
+      const bunch = draw('g', { transform: `translate(${x} ${y}) rotate(${turn}) scale(${size})` }, svg);
+      for (const [dx, dy, angle] of [[-13, -8, -40], [12, -12, 32], [0, -22, -4]]) draw('path', { class: 'bud', d: 'M0 9C-8 5 -9 -8 0 -19C9 -8 8 5 0 9Z', transform: `translate(${dx} ${dy}) rotate(${angle})` }, bunch);
+      [[-34, 4, 0.72, -30], [32, -4, 0.78, 26], [2, -36, 0.8, 8], [0, 0, 1, 0]].forEach(([dx, dy, scale, angle], n) => {
+        const one = draw('g', { class: 'bloom__flower' }, draw('g', { transform: `translate(${dx} ${dy}) rotate(${angle}) scale(${scale})` }, bunch));
+        one.style.setProperty('--n', n);
+        for (let i = 0; i < 5; i++) draw('use', { href: '#petal', x: -22, y: -46, width: 44, height: 52, transform: `rotate(${i * 72})` }, one);
+        draw('circle', { class: 'bloom__heart', r: 6 }, one);
+      });
+      return bunch;
+    });
+    return { svg, bunches };
+  });
+  const perch = ({ svg }) => sun => {
+    svg.style.setProperty('--x', `${sun.x}px`);
+    svg.style.setProperty('--y', `${sun.y}px`);
+    svg.style.setProperty('--r', `${sun.r}px`);
+  };
+
+  /** What follows a lesson: a flower that is still closed, first the ones below. */
   function following(id) {
-    const i = STARS.findIndex(item => item.id === id);
-    return [...STARS.slice(i + 1), ...STARS.slice(0, i)].find(item => !lit.has(item.id));
+    const i = STEPS.findIndex(item => item.id === id);
+    return [...STEPS.slice(i + 1), ...STEPS.slice(0, i)].find(item => !lit.has(item.id));
   }
-  /** Each lesson says inside itself that its star is lit, and leads to the next one. */
+  /** Each lesson says inside itself that its flower is open, and leads to the next one. */
   const notices = $$('[data-toy]').map(toy => {
     const box = $('[data-next]', toy);
-    const mark = el('p', { className: 'next__star' }, box);
-    star(mark);
+    const mark = el('p', { className: 'next__flower' }, box);
+    flower(mark);
     const label = el('span', {}, mark);
     const link = el('a', { className: 'button next__go' }, box);
     const fill = el('i', {}, link);
@@ -669,24 +908,27 @@
   });
 
   const SAMPLE = $('[data-note]').textContent;
-  const isNear = () => lit.size === STARS.length - 1;
-  const sample = () => SAMPLE + (isNear() && !lit.has('certificado') ? ' Con esta estrella suena «Alma llanera».' : '');
+  const isNear = () => lit.size === STEPS.length - 1;
+  const sample = () => SAMPLE + (isNear() && !lit.has('certificado') ? ' Con esta flor suena «Alma llanera».' : '');
 
   function refresh() {
     const count = lit.size, order = [...lit];
     root.classList.toggle('is-near', isNear());
+    if (soundOn && count > 4 && !isDone()) loadMusic().catch(() => {});
     if (!$('[data-person]').hasAttribute('aria-invalid')) $('[data-note]').textContent = sample();
-    for (const group of [hudStars, arc]) $$('svg', group).forEach((node, i) => node.classList.toggle('is-lit', i < count));
-    hudStars.setAttribute('aria-label', `${count} de ${STARS.length} estrellas`);
+    root.classList.toggle('is-day', count >= STEPS.length / 2);
+    $$('svg', hudFlowers).forEach((node, i) => node.classList.toggle('is-lit', i < count));
+    for (const { bunches } of branches) bunches.forEach((node, i) => node.classList.toggle('is-open', i < count));
+    hudFlowers.setAttribute('aria-label', `${count} de ${STEPS.length} flores`);
     $('[data-count]').textContent = count;
     for (const { id, toy, label, link, words } of notices) {
       const next = following(id);
       toy.classList.toggle('is-done', lit.has(id));
-      label.textContent = `Estrella ${order.indexOf(id) + 1} de ${STARS.length}`;
+      label.textContent = `Flor ${order.indexOf(id) + 1} de ${STEPS.length}`;
       link.href = next ? `#${next.id}` : '#amanecer';
       words.textContent = next ? `Siguiente: ${next.leads}` : 'Ver el amanecer';
     }
-    const left = STARS.filter(item => !lit.has(item.id));
+    const left = STEPS.filter(item => !lit.has(item.id));
     const missing = $('[data-missing]');
     missing.hidden = !count || !left.length;
     if (left.length) {
@@ -695,18 +937,29 @@
     }
     $('#t-amanecer').textContent = left.length ? 'Llévalo a tu equipo' : 'Amaneció. Llévalo a tu equipo';
     $('[data-song]').hidden = $('[data-restart]').hidden = left.length > 0;
+    if (!heroInView) greet();
+    sunrise();
     for (const wake of skies) wake();
   }
-  /** The first screen welcomes back whoever already lit a star. */
+  /** The sun and the last flower wait for whoever finished the course to be there to see them come out. */
+  let dawned = false, dawnInView = false;
+  function sunrise() {
+    if (dawned || !dawnInView || !isDone()) return;
+    dawned = true;
+    $('.dawn').classList.add('is-out');
+  }
+  /** The words of the first screen change when nobody sees them, because they move the picture. */
+  let heroInView = true;
+  /** The first screen welcomes back whoever already opened a flower. */
   function greet() {
     if (!lit.size) return;
-    const next = STARS.find(item => !lit.has(item.id));
+    const next = STEPS.find(item => !lit.has(item.id));
     const start = $('[data-start]');
     start.textContent = next ? 'Seguir donde iba' : 'Ver el amanecer';
     start.href = next ? `#${next.id}` : '#amanecer';
     $('[data-progress]').textContent = next
-      ? `Llevas ${lit.size} de ${STARS.length} estrellas. Lo siguiente: ${next.leads}.`
-      : 'Las ocho estrellas están encendidas y amaneció sobre El Ávila.';
+      ? `Llevas ${lit.size} de ${STEPS.length} flores. Lo siguiente: ${next.leads}.`
+      : 'El araguaney floreció completo y amaneció sobre El Ávila.';
   }
 
   /** Seconds to read what each activity answered before the page goes on. */
@@ -717,14 +970,14 @@
     lit.add('inicio').add(id);
     save();
     const count = lit.size, last = isDone();
-    const slot = $$('svg', hudStars)[count - 1];
+    const slot = $$('svg', hudFlowers)[count - 1];
     const land = () => {
       refresh();
       const notice = notices.find(item => item.id === id);
       const next = following(id);
       $('[data-announce]').textContent = last
-        ? `Encendiste las ocho estrellas y amaneció sobre El Ávila.${soundOn ? ' Suena «Alma llanera»: la detienes con el botón Música o con Escape.' : ''}`
-        : `Estrella ${count} de ${STARS.length}.${notice && next ? ` Siguiente: ${next.leads}.` : ''}`;
+        ? 'El araguaney floreció completo y amaneció sobre El Ávila.'
+        : `Flor ${count} de ${STEPS.length}.${notice && next ? ` Siguiente: ${next.leads}.` : ''}`;
       if (moving) {
         slot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
         navigator.vibrate?.(18);
@@ -740,16 +993,16 @@
     const [x0, y0] = [start.left + start.width / 2, clamp(start.top + start.height / 2, 0, innerHeight)];
     const [x1, y1] = [end.left + end.width / 2, end.top + end.height / 2];
     const [cx, cy] = [x0 + (x1 - x0) * 0.25, Math.min(y0, y1) - 20];
-    const comet = star(document.body);
+    const comet = flower(document.body), half = 22 * grown();
     comet.classList.add('comet');
     comet.animate(Array.from({ length: 25 }, (_, i) => {
       const t = i / 24, k = smooth(t), m = 1 - k;
       const x = m * m * x0 + 2 * m * k * cx + k * k * x1, y = m * m * y0 + 2 * m * k * cy + k * k * y1;
-      return { transform: `translate(${(x - 22).toFixed(1)}px, ${(y - 22).toFixed(1)}px) scale(${(0.5 + 0.6 * Math.sin(Math.PI * t)).toFixed(3)})` };
+      return { transform: `translate(${(x - half).toFixed(1)}px, ${(y - half).toFixed(1)}px) scale(${(0.5 + 0.6 * Math.sin(Math.PI * t)).toFixed(3)}) rotate(${Math.round(k * 432)}deg)` };
     }), 850).onfinish = () => { comet.remove(); land(); };
   }
 
-  // ---- Going on: after each star the page goes down by itself, and any gesture stops it ----
+  // ---- Going on: after each flower the page goes down by itself, and any gesture stops it ----
 
   const TYPING = 'input[type="text"]';
   /** Whoever touches these again is still playing: the count only starts over. */
@@ -760,6 +1013,8 @@
   let parked = 0;
   /** The section where the page stopped by itself: turning the phone must not lose it. */
   let resting = null, width = innerWidth;
+  /** The section in the middle of the window: when a change of the window changes the size of the page, it stays there. */
+  let here = null, size = grown(), settling = 0, checking = 0;
 
   function stopClock() {
     clock?.cancel();
@@ -858,14 +1113,32 @@
       stopClock();
       resting = null;
     }, { passive: true });
+    const sections = $$('.hero, .lesson, .dawn, .screens, .benefits');
+    const look = () => {
+      clearTimeout(checking);
+      const wait = quiet - performance.now();
+      // Safari can tell that the page moved before it tells that the window changed.
+      if (wait > 0 || settling || grown() !== size) { checking = setTimeout(look, Math.max(wait, 100)); return; }
+      here = sections.find(section => {
+        const { top, bottom } = section.getBoundingClientRect();
+        return top <= innerHeight / 2 && bottom > innerHeight / 2;
+      }) ?? here;
+    };
+    const middle = new IntersectionObserver(look, { rootMargin: '-50% 0px' });
+    for (const section of sections) middle.observe(section);
     addEventListener('resize', () => {
-      if (innerWidth === width) return;
+      const before = size;
+      size = grown();
+      if (innerWidth === width && size === before) return;
       width = innerWidth;
       // The browser also moves the page when it turns: that is not the visitor.
       quiet = performance.now() + 700;
-      const section = resting;
-      if (section) requestAnimationFrame(() => requestAnimationFrame(() => {
-        if (resting !== section || scrolling) return;
+      const section = resting ?? (size === before ? null : here);
+      if (!section) return;
+      settling++;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        settling--;
+        if ((resting ?? section) !== section || scrolling) return;
         scrollTo({ top: topOf(section), behavior: 'instant' });
         parked = scrollY;
       }));
@@ -878,7 +1151,7 @@
     });
     addEventListener('input', event => { if (isPlaying(event)) clock.currentTime = 0; });
     addEventListener('keydown', event => {
-      if (event.key === 'Escape' && ringing.size) return silence();
+      if (event.key === 'Escape' && (voice || wish)) return silence();
       const isTyping = event.target.matches?.(TYPING) && event.key !== 'Tab';
       if (!isTyping) interrupt();
       // Safari forgets that the keyboard is in use when the arrows move between options.
@@ -893,14 +1166,30 @@
     });
     document.addEventListener('selectionchange', () => { if (clock && String(getSelection())) interrupt(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
-    // The touch that lights the last star has to find the sound open.
+    // The touch that opens the last flower has to find the sound open.
     for (const type of ['click', 'pointerup', 'keydown']) {
       addEventListener(type, () => { if (soundOn && isNear()) openSound(); }, { capture: true, passive: true });
     }
   }
 
-  // ---- Edges between fields: bars that draw the ridge ----
+  // ---- Lines: the ridge drawn only with very fine ones, for the edges and for the certificate ----
 
+  /** Draws again when the box changes its width, because the lines keep their rhythm and not their number. */
+  function onWidth(box, paint) {
+    let width = 0;
+    new ResizeObserver(([entry]) => {
+      const now = entry.contentRect.width;
+      if (!now || Math.abs(now - width) < 1) return;
+      width = now;
+      paint(now);
+    }).observe(box);
+  }
+
+  /**
+   * The edge between two fields: needles of the colour that follows, in front of others of two more
+   * colours that are a little wider apart. The two rhythms fall in and out of step along the ridge, so
+   * each colour shows only in some stretches, and one step sideways is enough to move all of them.
+   */
   function edges() {
     const fields = $$('.hero, .lesson, .dawn, .screens, .benefits, .footer');
     fields.forEach((field, i) => {
@@ -911,12 +1200,30 @@
       ridge.setAttribute('aria-hidden', 'true');
       const color = next.matches('.field-brand') ? 'var(--brand)' : getComputedStyle(next).backgroundColor;
       ridge.style.setProperty('--next', color);
-      for (let n = 0; n < 44; n++) {
-        const bar = el('i', {}, ridge);
-        const at = i % 2 ? 1 - n / 43 : n / 43;
-        bar.style.setProperty('--h', (ridgeAt(at) ** 1.7).toFixed(3));
-        bar.style.setProperty('--n', n);
-      }
+      const picture = draw('svg', { preserveAspectRatio: 'none' }, ridge);
+      const layers = ['one', 'two', 'front'].map(name => draw('path', { class: `ridge__${name}` }, picture));
+      onWidth(ridge, width => {
+        // One unit of the drawing is one needle, so the styles can move a layer by needles.
+        // Its width is an even number of pixels of the screen: any other would blur some points and not the rest.
+        const ratio = devicePixelRatio || 1;
+        const count = width * ratio / (2 * Math.round(clamp(width / 240, 4.2, 5.5) * grown() * ratio / 2));
+        const beats = width < 700 ? 1.5 : 2.5;
+        const needles = (step, phase, half, tall) => {
+          let d = '';
+          for (let n = -3; n * step < count + 3; n++) {
+            const x = (n + phase) * step;
+            const at = clamp(x / count, 0, 1);
+            const top = 1 - tall * 0.86 * ridgeAt(i % 2 ? 1 - at : at) ** 1.4;
+            d += `M${(x - half).toFixed(2)} 1V2h${(2 * half).toFixed(2)}V1L${(x + 0.08).toFixed(2)} ${top.toFixed(3)}h-0.16z`;
+          }
+          return d;
+        };
+        const wide = count / (count - beats);
+        picture.setAttribute('viewBox', `0 0 ${count.toFixed(3)} 1`);
+        layers[0].setAttribute('d', needles(wide, 0, 0.5, 1.16));
+        layers[1].setAttribute('d', needles(wide, 0.5, 0.5, 1.16));
+        layers[2].setAttribute('d', needles(1, 0.5, 0.66, 1));
+      });
     });
   }
 
@@ -937,17 +1244,18 @@
       const frame = view.getBoundingClientRect();
       const { width: W, height: H } = frame;
       if (!W) return;
+      const unit = grown();
       // On a computer the city passes behind the words and the panel, and no building reaches them.
       const blocks = around.map(node => node.getBoundingClientRect())
         .filter(box => box.top < frame.bottom - 1 && box.bottom > frame.top)
-        .map(box => ({ left: box.left - frame.left - 20, right: box.right - frame.left + 20, room: Math.round(frame.bottom - box.bottom - 26) }));
+        .map(box => ({ left: box.left - frame.left - 20 * unit, right: box.right - frame.left + 20 * unit, room: Math.round(frame.bottom - box.bottom - 26 * unit) }));
       const key = [W, H, ...blocks.map(block => block.room)].join();
       if (key === built) return;
       built = key;
       wide = W;
       const roof = (from, to) => Math.min(H - 6, ...blocks.filter(block => block.left < to && block.right > from).map(block => block.room));
       const rand = seeded(23);
-      const u = W < 940 ? 0.62 : clamp(H / 420, 0.75, 1.12);
+      const u = NARROW.matches ? 0.62 * unit : clamp(H / 420, 0.75, 1.12 * unit);
       view.replaceChildren();
       view.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const hill = (foot, rise, fill, from) => {
@@ -1354,14 +1662,12 @@
       SOBRIO: { level: 'Nivel 4', goal: 'Cumpliste tu meta de hoy.', note: 'Los mismos datos, sin animaciones ni confeti.' },
       OFF: { note: 'Solo el avance del curso. Los puntos se siguen registrando.' },
     };
-    const board = $('.board', toy), course = $('.course', toy);
+    const board = $('.board', toy);
+    $$('.syllabus li', toy).forEach((lesson, i) => lesson.style.setProperty('--n', i));
     const seen = new Set(['LUDICO']);
-    const trim = () => board.style.setProperty('--shown', board.dataset.tone === 'OFF' ? `${course.offsetTop * 2 + course.offsetHeight}px` : '100%');
-    new ResizeObserver(trim).observe(board);
     $('.tones', toy).addEventListener('change', event => {
       const { level, goal, note } = COPY[event.target.value];
       board.dataset.tone = event.target.value;
-      trim();
       if (level) {
         $('[data-board-level]', toy).textContent = level;
         $('[data-board-goal]', toy).textContent = goal;
@@ -1412,7 +1718,7 @@
       for (const [name, value] of [['--brand', css(color)], ['--on-brand', css(on)], ['--brand-text', css(text)]]) root.style.setProperty(name, value);
       return contrast(color, best);
     }
-    /** The star waits for the last letter: nobody writes the name of a company at once. */
+    /** The flower waits for the last letter: nobody writes the name of a company at once. */
     function check(wait) {
       clearTimeout(waiting);
       if (named && painted) waiting = setTimeout(() => award('marca', $('.swatches', toy)), wait);
@@ -1477,7 +1783,7 @@
       reply(toy, current.why);
       if (!right) {
         card.style.transform = '';
-        if (moving) card.animate([0, -14, 12, -8, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380 });
+        if (moving) card.animate([0, -14, 12, -8, 0].map(x => ({ transform: `translateX(${x / 16}rem)` })), { duration: 380 });
         return;
       }
       el('li', { textContent: current.name }, $(`[data-pile="${choice}"]`, toy));
@@ -1498,7 +1804,7 @@
       };
       if (!moving) return enter();
       const side = Math.sign(dx);
-      card.animate([{ transform: card.style.transform || 'none' }, { transform: `translate(${side * 520}px, -30px) rotate(${side * 22}deg)` }], { duration: 280, easing: 'cubic-bezier(.5,0,.8,.6)' }).onfinish = enter;
+      card.animate([{ transform: card.style.transform || 'none' }, { transform: `translate(${side * 32.5}rem, -1.875rem) rotate(${side * 22}deg)` }], { duration: 280, easing: 'cubic-bezier(.5,0,.8,.6)' }).onfinish = enter;
     }
     for (const button of $$('[data-answer]', toy)) button.addEventListener('click', () => answer(button.dataset.answer));
     card.addEventListener('pointerdown', event => { drag = event.clientX; card.setPointerCapture(event.pointerId); });
@@ -1518,21 +1824,51 @@
     card.addEventListener('pointercancel', () => { drag = null; card.style.transform = ''; });
     show();
   }
+
   // ---- Activity: the certificate ----
+
+  /**
+   * The band of the certificate, like the printing of a banknote: every line crosses it from top to
+   * bottom and changes its ink at the height of the ridge. Two more pictures, one for the odd lines and
+   * one for the even ones, have the inks the other way round: they show through two narrow windows that
+   * cross the band when it is issued, one a little behind the other.
+   */
+  function engrave(band) {
+    const SKY = ['#1668c7', '#3cc4cf', '#0e2f7a', '#3cc4cf'];
+    const EARTH = ['#ffc21a', '#e8402a', '#ffc21a', '#ff6b4a'];
+    const pictures = ['lines', 'lines lines--odd', 'lines lines--even'].map(name => draw('svg', { class: name, 'shape-rendering': 'crispEdges' }, band));
+    onWidth(band, width => {
+      const height = band.clientHeight, ratio = devicePixelRatio || 1;
+      // Whole pixels of the screen, so that all the lines are the same.
+      const line = Math.max(1, Math.round(1.9 * grown() * ratio)) / ratio;
+      const step = line + Math.max(1, Math.round(1.1 * grown() * ratio)) / ratio;
+      const count = Math.floor((width + step - line) / step);
+      const left = Math.floor(((width - count * step + step - line) / 2) * ratio) / ratio;
+      pictures.forEach((picture, which) => {
+        picture.setAttribute('viewBox', `0 0 ${width} ${height}`);
+        const paths = new Map();
+        const add = (color, x, from, to) => paths.set(color, `${paths.get(color) ?? ''}M${x.toFixed(3)} ${from.toFixed(2)}h${line}V${to.toFixed(2)}h-${line}z`);
+        const [above, below] = which ? [EARTH, SKY] : [SKY, EARTH];
+        for (let n = which === 1 ? 1 : 0; n < count; n += which ? 2 : 1) {
+          const x = left + n * step;
+          const y = height * (0.94 - 0.8 * ridgeAt(n / (count - 1)) ** 1.5);
+          add(above[n % 4], x, 0, y);
+          add(below[n % 4], x, y, height);
+        }
+        picture.replaceChildren();
+        for (const [fill, d] of paths) draw('path', { fill, d }, picture);
+      });
+    });
+  }
 
   function certificate(toy) {
     const paper = $('.certificate', toy);
-    const bars = $('.certificate__bars', toy);
     const input = $('[data-person]', toy);
     const target = $('.certificate__name', toy);
     const note = $('[data-note]', toy);
     const offer = [$('[data-issue]', toy), note];
     const verified = $('[data-verified]', toy);
-    for (let n = 0; n < 72; n++) {
-      const bar = el('i', {}, bars);
-      bar.style.setProperty('--h', ridgeAt(n / 71).toFixed(3));
-      bar.style.setProperty('--c', PAPERS[n % PAPERS.length]);
-    }
+    engrave($('.certificate__bars', toy));
     let edge = '';
     for (let i = 0; i < 48; i++) {
       const angle = (i / 48) * Math.PI * 2;
@@ -1623,7 +1959,7 @@
     new IntersectionObserver(([entry], observer) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      const used = matchMedia('(min-width: 1160px)').matches ? 'img' : 'picture img';
+      const used = matchMedia('(min-width: 72.5em)').matches ? 'img' : 'picture img';
       for (const image of $$(used, stage)) image.loading = 'eager';
     }, { rootMargin: '60% 0px' }).observe(stage);
     stage.classList.add('is-tabbed');
@@ -1658,28 +1994,26 @@
 
   createSky($('.hero__sky'), {
     text: () => $('.hero__text'),
-    openness: () => (lit.size / STARS.length) * 0.94,
-    arc(sun) {
-      arc.style.setProperty('--x', `${sun.x}px`);
-      arc.style.setProperty('--y', `${sun.y}px`);
-      arc.style.setProperty('--size', `${clamp(sun.r * 0.24, 19, 38)}px`);
-      $$('svg', arc).forEach((node, i) => {
-        const angle = (-63 + i * 18) * RAD;
-        node.style.left = `${(Math.sin(angle) * sun.reach).toFixed(1)}px`;
-        node.style.top = `${(-Math.cos(angle) * sun.reach).toFixed(1)}px`;
-      });
-    },
+    // Never a round 1, which is what makes the sun come out: that belongs to the last section.
+    openness: () => Math.min(0.9999, lit.size / STEPS.length),
+    arc: perch(branches[0]),
   });
-  // The sun waits for whoever lit the eight stars to be there to see it come out.
-  let dawned = isDone();
+  dawned = isDone();
+  $('.dawn').classList.toggle('is-out', dawned);
   createSky($('.dawn__sky'), {
     full: true,
     text: () => $('.dawn__card'),
-    openness: () => (dawned || !moving ? lit.size : Math.min(lit.size, STARS.length - 1)) / STARS.length,
+    openness: () => (dawned || !moving ? lit.size : Math.min(lit.size, STEPS.length - 1)) / STEPS.length,
+    arc: perch(branches[1]),
   });
-  new IntersectionObserver(([entry]) => { if (entry.isIntersecting && isDone()) dawned = true; }, { threshold: 0.35 }).observe($('.dawn'));
-  // The words of the first screen change when nobody sees them, because they move the picture.
-  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) greet(); }).observe($('.hero'));
+  new IntersectionObserver(([entry]) => {
+    dawnInView = entry.isIntersecting;
+    sunrise();
+  }, { threshold: 0.35 }).observe($('.dawn'));
+  new IntersectionObserver(([entry]) => {
+    heroInView = entry.isIntersecting;
+    if (!heroInView) greet();
+  }).observe($('.hero'));
 
   let arrival = 0;
   new IntersectionObserver(([entry]) => {
@@ -1689,9 +2023,9 @@
 
   $('[data-sound]').addEventListener('click', () => {
     setSound(!soundOn);
-    if (soundOn) (isDone() ? sing : tune)();
+    if (soundOn) isDone() ? sing(15000) : tune();
   });
-  $('[data-song]').addEventListener('click', () => { setSound(true); sing(); });
+  $('[data-song]').addEventListener('click', () => { setSound(true); sing(15000); });
   for (const button of $$('[data-motion]')) button.addEventListener('click', () => setMotion(!moving));
   wantsCalm.addEventListener('change', () => setMotion(!wantsCalm.matches));
 
