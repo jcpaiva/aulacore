@@ -55,26 +55,26 @@
 
   // ---- The course ----
 
+  /** The stars in the order of the page, and what the button that leads to each one says. */
   const STARS = [
-    { id: 'inicio', name: 'Primer paso', text: 'Empezaste la lección.' },
-    { id: 'equipo', name: 'Repartir un curso', text: 'El curso llegó a todo un departamento.' },
-    { id: 'seguir', name: 'Seguir donde ibas', text: 'Volviste al mismo segundo.' },
-    { id: 'pregunta', name: 'La pregunta', text: 'El araguaney floreció.' },
-    { id: 'juego', name: 'Los tres tonos', text: 'Ya sabes cuánto puede jugar tu equipo.' },
-    { id: 'marca', name: 'Tu marca', text: 'La plataforma ya lleva tu nombre.' },
-    { id: 'datos', name: 'Los datos', text: 'Sabes qué recibe Aula Core y qué no.' },
-    { id: 'certificado', name: 'Tu certificado', text: 'Tu certificado está emitido.' },
+    { id: 'inicio' },
+    { id: 'equipo', leads: 'asignar un curso' },
+    { id: 'seguir', leads: 'seguir donde ibas' },
+    { id: 'pregunta', leads: 'los exámenes' },
+    { id: 'juego', leads: 'cuánto juego hay' },
+    { id: 'marca', leads: 'tu marca' },
+    { id: 'datos', leads: 'qué datos recibe' },
+    { id: 'certificado', leads: 'el certificado' },
   ];
-  const LEVELS = ['Primeros pasos', 'En marcha', 'Buen ritmo', 'Paso firme', 'Ruta propia', 'Cima', 'Horizonte'];
-  const LEVEL_BY_STARS = [1, 1, 2, 3, 4, 4, 5, 6, 7];
-  const POINTS = 50;
   const STORE = 'aula-core-estrellas';
 
+  /** Kept in the order in which they were lit. */
   const lit = new Set();
+  const isDone = () => lit.size === STARS.length;
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '[]');
-      for (const star of STARS) if (Array.isArray(saved) && saved.includes(star.id)) lit.add(star.id);
+      for (const id of Array.isArray(saved) ? saved : []) if (STARS.some(item => item.id === id)) lit.add(id);
     } catch { /* A browser that blocks storage only forgets the stars. */ }
   }
   function save() {
@@ -92,7 +92,8 @@
   function setMotion(on) {
     moving = on;
     root.classList.toggle('motion', on);
-    $('[data-motion]').setAttribute('aria-pressed', String(on));
+    $('.hud [data-motion]').setAttribute('aria-pressed', String(on));
+    if (!on) interrupt();
     for (const listener of onMotion) listener();
   }
   /** Calls `frame(now)` while the element is on the screen and the visitor allows movement. */
@@ -114,30 +115,41 @@
     return wake;
   }
 
-  // ---- Sound: a cuatro that plays the beginning of «Alma llanera» ----
+  // ---- Sound: the last star plays a cut of «Alma llanera» on a cuatro, with bass and maracas ----
 
-  /** Pedro Elías Gutiérrez, 1914. Each star plays its line: [beat, note, beats]. */
+  /** Pedro Elías Gutiérrez, 1914: the opening line, an answer and the cadence. [beat, note, beats]. */
   const MELODY = [
-    [[20, 69, 1], [21, 74, 1.5], [22.5, 73, 0.5], [23, 76, 0.5], [23.5, 74, 0.5], [24, 78, 1.5], [25.5, 76, 0.5], [26, 74, 0.5], [26.5, 73, 0.5]],
-    [[27, 76, 1.5], [28.5, 74, 0.5], [29, 73, 0.5], [29.5, 71, 0.5], [30, 73, 4]],
-    [[37, 71, 1], [38, 71, 1], [39, 74, 1.5], [40.5, 74, 0.5], [41, 74, 0.5], [41.5, 74, 0.5], [42, 73, 1], [43, 69, 4]],
-    [[49, 71, 1], [50, 71, 1], [51, 74, 1.5], [52.5, 74, 0.5], [53, 74, 0.5], [53.5, 74, 0.5], [54, 73, 1], [55, 69, 4]],
-    [[61, 71, 1], [62, 71, 1], [63, 74, 1.5], [64.5, 74, 0.5], [65, 74, 0.5], [65.5, 74, 0.5], [66, 73, 1]],
-    [[67, 69, 1], [68, 69, 0.5], [68.5, 69, 0.5], [69, 71, 1], [70, 67, 1], [71, 67, 0.5], [71.5, 67, 0.5], [72, 69, 1], [73, 66, 1]],
-    [[76, 67, 1], [77, 64, 1], [78, 69, 8]],
-    [[88, 67, 1], [89, 64, 1], [90, 62, 3]],
+    [2, 69, 1], [3, 74, 1.5], [4.5, 73, 0.5], [5, 76, 0.5], [5.5, 74, 0.5], [6, 78, 1.5], [7.5, 76, 0.5], [8, 74, 0.5], [8.5, 73, 0.5],
+    [9, 76, 1.5], [10.5, 74, 0.5], [11, 73, 0.5], [11.5, 71, 0.5], [12, 73, 4],
+    [19, 69, 1], [20, 69, 0.5], [20.5, 69, 0.5], [21, 71, 1], [22, 67, 1], [23, 67, 0.5], [23.5, 67, 0.5], [24, 69, 1], [25, 66, 1],
+    [28, 67, 1], [29, 64, 1], [30, 62, 3],
   ];
   const BEAT = 60 / 204;
+  /** One chord for each bar of three beats. */
+  const HARMONY = 'DADEAAAGDAD';
   /** The four strings, «cam, bur, pin, tón», and the frets of each chord. */
   const STRINGS = [57, 62, 66, 59];
   const FRETS = { D: [0, 0, 0, 3], A: [0, 2, 1, 2], G: [2, 0, 1, 0], E: [2, 2, 1, 0] };
-  /** One chord for each bar of three beats, from beat 18. */
-  const HARMONY = 'DADEAAGGAAGGAAGGAGDADDAAD';
-  const HARMONY_FROM = 18;
   const STROKES = [[0, 0.2, 1], [0.5, 0.1, -1], [1.5, 0.15, -1], [2, 0.12, 1]];
+  const BASS = { D: [50, 45], A: [45, 52], G: [43, 50], E: [40, 47] };
+  const SHAKES = [0.05, 0.018, 0.03, 0.018, 0.042, 0.026];
+  const LOUD = 0.7;
 
-  let audio = null, master = null;
-  let soundOn = false;
+  let audio = null, master = null, maraca = null;
+  let soundOn = true;
+  /** Safari only opens the sound inside a touch, so the touch that may light the last star opens it. */
+  function openSound() {
+    if (!window.AudioContext) return false;
+    if (!audio) {
+      audio = new AudioContext();
+      const limit = audio.createDynamicsCompressor();
+      master = audio.createGain();
+      master.gain.value = LOUD;
+      master.connect(limit).connect(audio.destination);
+    }
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+    return true;
+  }
   const strings = new Map();
   /** One plucked string (Karplus-Strong), kept for the next time it sounds. */
   function string(note) {
@@ -156,64 +168,90 @@
     return strings.get(note);
   }
   const ringing = new Set();
-  function pluck(note, at, volume, length = 1.8) {
-    const { buffer, speed } = string(note);
+  function sound(buffer, gain, at, length, into = master) {
     const source = audio.createBufferSource();
-    const gain = audio.createGain();
     source.buffer = buffer;
-    source.playbackRate.value = speed;
-    gain.gain.setValueAtTime(volume, at);
-    gain.gain.setValueAtTime(volume, at + length * 0.6);
-    gain.gain.exponentialRampToValueAtTime(0.0008, at + length);
-    source.connect(gain).connect(master);
+    source.connect(gain).connect(into);
     source.start(at);
     source.stop(at + length);
     ringing.add(source);
-    source.onended = () => ringing.delete(source);
+    source.onended = () => {
+      ringing.delete(source);
+      if (!ringing.size) root.classList.remove('is-singing');
+    };
+    return source;
   }
-  function strum(chord, at, volume, direction) {
-    FRETS[chord].forEach((fret, i) => pluck(STRINGS[i] + fret, at + (direction > 0 ? i : 3 - i) * 0.011, volume, 0.75));
+  function pluck(note, at, volume, length = 1.8) {
+    const { buffer, speed } = string(note);
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(volume, at);
+    gain.gain.setValueAtTime(volume, at + length * 0.6);
+    gain.gain.exponentialRampToValueAtTime(0.0008, at + length);
+    sound(buffer, gain, at, length).playbackRate.value = speed;
+  }
+  function strum(chord, at, volume, direction, length = 0.75) {
+    FRETS[chord].forEach((fret, i) => pluck(STRINGS[i] + fret, at + (direction > 0 ? i : 3 - i) * 0.011, volume, length));
+  }
+  function shake(at, volume) {
+    if (!maraca) {
+      const seeds = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.07), audio.sampleRate);
+      const noise = seeded(3);
+      seeds.getChannelData(0).forEach((_, i, data) => { data[i] = noise() * 2 - 1; });
+      const thin = audio.createBiquadFilter();
+      thin.type = 'highpass';
+      thin.frequency.value = 5200;
+      thin.connect(master);
+      maraca = { seeds, thin };
+    }
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.linearRampToValueAtTime(volume, at + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0004, at + 0.065);
+    sound(maraca.seeds, gain, at, 0.07, maraca.thin);
   }
   function silence() {
-    for (const source of ringing) source.stop();
-    ringing.clear();
+    if (!ringing.size) return;
+    master.gain.setTargetAtTime(0, audio.currentTime, 0.02);
+    for (const source of ringing) source.stop(audio.currentTime + 0.1);
   }
-  function play(lines) {
+  function play() {
     silence();
-    const from = lines[0][0][0];
-    const [last, , length] = lines.at(-1).at(-1);
-    const to = last + length;
-    const start = audio.currentTime + 0.06;
-    for (const [beat, note, beats] of lines.flat()) pluck(note, start + (beat - from) * BEAT, 0.42, clamp(beats * BEAT * 1.6, 0.5, 1.8));
-    for (let bar = 0; bar < HARMONY.length; bar++) {
-      for (const [beat, volume, direction] of STROKES) {
-        const at = HARMONY_FROM + bar * 3 + beat;
-        if (at >= from && at < to - 0.5) strum(HARMONY[bar], start + (at - from) * BEAT, volume, direction);
-      }
-    }
-    strum(HARMONY[Math.floor((last - HARMONY_FROM) / 3)], start + (last - from) * BEAT, 0.17, 1);
+    const start = audio.currentTime + 0.14;
+    master.gain.cancelScheduledValues(start - 0.02);
+    master.gain.setValueAtTime(LOUD, start - 0.02);
+    const from = MELODY[0][0], end = HARMONY.length - 1;
+    const at = beat => start + (beat - from) * BEAT;
+    for (const [beat, note, beats] of MELODY) pluck(note, at(beat), 0.42, clamp(beats * BEAT * 1.6, 0.5, 1.8));
+    [...HARMONY].forEach((chord, bar) => {
+      // The last bar is one chord that rings.
+      const plays = beat => bar * 3 + beat >= from && (bar < end || !beat);
+      BASS[chord].forEach((note, i) => { if (plays(i * 2)) pluck(note, at(bar * 3 + i * 2), 0.3, bar < end ? 0.8 : 1.8); });
+      for (const [beat, volume, direction] of STROKES) if (plays(beat)) strum(chord, at(bar * 3 + beat), volume, direction, bar < end ? 0.75 : 1.8);
+      SHAKES.forEach((volume, i) => { if (plays(i / 2)) shake(at(bar * 3 + i / 2), volume); });
+    });
+    root.classList.add('is-singing');
   }
-  function chime(count) {
-    if (soundOn) play(count === STARS.length ? MELODY : [MELODY[count - 1]]);
+  function sing() {
+    if (!soundOn || !openSound()) return;
+    const asked = performance.now();
+    // A browser that keeps the sound closed opens it with some later touch: by then the song is out of place.
+    audio.resume().then(() => { if (soundOn && performance.now() - asked < 1500) play(); }, () => {});
   }
   function setSound(on) {
     soundOn = on;
     $('[data-sound]').setAttribute('aria-pressed', String(on));
-    if (on) hideTip();
-    else return silence();
+    if (!on) return silence();
     // An iPhone in silent mode mutes a page's music unless it says that it is what the person asked for.
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    if (!audio) {
-      audio = new AudioContext();
-      const limit = audio.createDynamicsCompressor();
-      master = audio.createGain();
-      master.gain.value = 0.85;
-      master.connect(limit).connect(audio.destination);
-    }
-    audio.resume();
-    const start = audio.currentTime + 0.08;
+  }
+  /** «Cam, bur, pin, tón»: how a cuatro is tuned, to answer whoever turns the sound on. */
+  function tune() {
+    if (!openSound()) return;
+    const start = audio.currentTime + 0.14;
+    master.gain.cancelScheduledValues(0);
+    master.gain.setValueAtTime(LOUD, audio.currentTime);
     STRINGS.forEach((note, i) => pluck(note, start + i * 0.23, 0.42));
-    strum('D', start + 4 * 0.23 + 0.2, 0.2, 1);
+    strum('D', start + 4 * 0.23 + 0.2, 0.2, 1, 1.4);
   }
 
   // ---- Macaws in the air: every bird follows a curve through the picture ----
@@ -308,14 +346,14 @@
   ];
 
   const skies = [];
-  function createSky(canvas, { text, openness, arc }) {
+  function createSky(canvas, { text, openness, arc, full = false }) {
     const context = canvas.getContext('2d', { alpha: false });
     const night = document.createElement('canvas');
     const dawn = document.createElement('canvas');
     const flock = createFlock();
     const pointer = { x: -1, power: 0, target: 0 };
     let width = 0, height = 0, base = 0, ratio = 1, cells = [], born = 0, sun = null, words = null, narrow = false;
-    let next = 1.3, turn = 0, detail = 2, late = 0, last = 0;
+    let next = 1.3, turn = 0, detail = 2, late = 0, last = 0, before = null, risen = -9;
 
     function paint(target, isDawn) {
       target.width = canvas.width;
@@ -441,8 +479,8 @@
       cells = [];
       for (let x = 0; x < width; x += cell) {
         const past = Math.floor((x - words.right - 18) / cell);
-        const top = narrow ? 0 : past < 0 ? words.bottom + 18 + rand() * 46 : height * (steps[past] ?? 0);
-        cells.push({ x, width: Math.min(cell, width - x), top, open: 0, west: x + cell / 2 < sun.x });
+        const top = narrow || full ? 0 : past < 0 ? words.bottom + 18 + rand() * 46 : height * (steps[past] ?? 0);
+        cells.push({ x, width: Math.min(cell, width - x), top, open: 0, west: x + cell / 2 < sun.x, moon: Math.abs(x + cell / 2 - sun.x) < r * 1.12 });
       }
       arc?.(sun);
       render(performance.now() / 1000, true);
@@ -461,6 +499,13 @@
         if (late > 45 && detail > 1) { detail = 1; resize(); return; }
       }
       const level = openness();
+      // The last star brings the sun out, and the bars turn from it towards the sides.
+      if (before !== null && before < 1 && level === 1 && !still) {
+        risen = now;
+        next = seconds + 16;
+        (narrow ? NARROW_FLIGHTS : WIDE_FLIGHTS).forEach((path, i) => flock.pair(path, i ? 'azul' : 'bandera', now + 1 + i * 2, narrow ? 8 : 10));
+      }
+      before = level;
       const sweep = still ? 9 : -0.25 + seconds * 0.55;
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.drawImage(night, 0, 0);
@@ -471,12 +516,15 @@
       pointer.power += (pointer.target - pointer.power) * 0.08;
       cells.forEach((cell, i) => {
         const at = (cell.x + cell.width / 2) / width;
-        const wave = Math.sin(i * 0.21 - (still ? 0.9 : seconds * 0.75)), ripple = Math.sin(i * 0.9 + (still ? 0 : seconds * 1.3));
-        const breath = 0.17 + 0.17 * wave * Math.abs(wave) + 0.035 * ripple;
+        const wave = Math.sin(i * 0.21 - (still ? 0.9 : seconds * 0.75));
+        const breath = cell.moon ? 0 : 0.03 + 0.05 * wave * Math.abs(wave);
         const near = pointer.power * Math.exp(-(((at - pointer.x) / 0.13) ** 2));
         const opening = Math.exp(-(((at - sweep) / 0.2) ** 2));
-        const target = clamp(level + (1 - level) * Math.max(breath, near, opening), 0, 1);
-        cell.open = still ? target : cell.open + (target - cell.open) * 0.14;
+        // The moon stays whole at night, and halfway through the course it turns into the sun.
+        const rest = cell.moon ? Number(level >= 0.5) : level;
+        const target = clamp(rest + (1 - rest) * Math.max(breath, near, opening), 0, 1);
+        if (still) cell.open = target;
+        else if (now - risen > Math.abs(at - sun.x / width) * 1.7) cell.open += (target - cell.open) * 0.14;
         // A square bar seen from the front: each face is as wide as its angle leaves it.
         const cos = Math.cos((cell.open * Math.PI) / 2), sin = Math.sin((cell.open * Math.PI) / 2);
         const x = cell.x * ratio, w = cell.width * ratio, y = Math.round(cell.top * ratio), h = night.height - y;
@@ -526,16 +574,17 @@
       const side = x > 0.5 ? 1 : -1;
       flock.pair([[x + side * 0.5, y + 0.2, 40], [x + side * 0.24, y + 0.09, 19], [x, y, 8.5], [x - side * 0.6, y - 0.1, 6], [x - side * 1.5, y - 0.16, 4.4]], turn++ % 2 ? 'azul' : 'bandera', performance.now() / 1000, 5.5);
     });
-    new ResizeObserver(resize).observe(canvas);
+    const watch = new ResizeObserver(resize);
+    watch.observe(canvas);
+    watch.observe(text());
     skies.push(wake);
-    return { wake };
   }
 
-  // ---- Celebrations: a handful of paper from one point, and the flock of the last star ----
+  // ---- Celebrations: a handful of paper from one point ----
 
   const overlay = $('.overlay');
   const PAPERS = ['#e8402a', '#ffc21a', '#1668c7', '#3cc4cf', '#0b6b4b'];
-  let papers = [], parade = null, celebrating = 0;
+  let papers = [], celebrating = 0;
   function celebrate() {
     if (celebrating) return;
     const context = overlay.getContext('2d');
@@ -546,9 +595,7 @@
       last = now;
       context.setTransform(1, 0, 0, 1, 0, 0);
       context.clearRect(0, 0, overlay.width, overlay.height);
-      parade?.paint(context, overlay.width, overlay.height, now / 1000, 1);
-      if (!parade?.flying()) parade = null;
-      if (!moving) { papers = []; parade = null; }
+      if (!moving) papers = [];
       context.scale(ratio, ratio);
       papers = papers.filter(paper => (paper.life -= passed) > 0);
       for (const paper of papers) {
@@ -567,7 +614,7 @@
         context.fillRect(-size * 0.35, -size, size * 0.7, size * 2);
         context.restore();
       }
-      if (papers.length || parade) { celebrating = requestAnimationFrame(step); return; }
+      if (papers.length) { celebrating = requestAnimationFrame(step); return; }
       celebrating = 0;
       overlay.width = overlay.height = 0;
     };
@@ -587,23 +634,13 @@
     }
     celebrate();
   }
-  function flyAcross() {
-    if (!moving) return;
-    parade = createFlock();
-    const now = performance.now() / 1000;
-    [[0, 0], [0.16, 0.7], [-0.12, 1.3], [0.05, 2]].forEach(([drop, wait], i) => {
-      const y = 0.62 + drop;
-      parade.pair([[-0.35, y + 0.24, 34], [0.12, y + 0.08, 22], [0.5, y - 0.1, 13], [0.95, y - 0.22, 8], [1.6, y - 0.3, 5]], i % 2 ? 'azul' : 'bandera', now + wait, 5.6);
-    });
-    celebrate();
-  }
 
-  // ---- Stars, points and level ----
+  // ---- Stars ----
 
   const hudStars = $('.hud__stars');
   const arc = $('.arc');
-  function star(parent, properties) {
-    const svg = draw('svg', { viewBox: '0 0 24 24' }, parent);
+  function star(parent, properties = {}) {
+    const svg = draw('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, parent);
     draw('use', { href: '#star' }, svg);
     for (const [key, value] of Object.entries(properties)) svg.style.setProperty(key, value);
     return svg;
@@ -613,95 +650,263 @@
     star(arc, { '--n': i });
   });
 
-  const toast = $('.toast');
-  let toastTimer = 0;
-  let toastFrom = 0;
-  function announce(title, text) {
-    hideTip();
-    const next = STARS.find(item => !lit.has(item.id));
-    $('[data-toast-title]').textContent = title;
-    $('[data-toast-text]').textContent = text;
-    $('[data-announce]').textContent = `${title} ${text}`;
-    const link = $('[data-toast-next]');
-    link.href = next ? `#${next.id}` : '#amanecer';
-    link.textContent = next ? 'Siguiente' : 'Ver el amanecer';
-    toast.hidden = true;
-    void toast.offsetWidth;
-    toast.hidden = false;
-    toastFrom = scrollY;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(hideToast, 8000);
+  /** What follows a lesson: a star that is still off, first the ones below. */
+  function following(id) {
+    const i = STARS.findIndex(item => item.id === id);
+    return [...STARS.slice(i + 1), ...STARS.slice(0, i)].find(item => !lit.has(item.id));
   }
-  function hideToast() {
-    if (toast.matches(':hover, :focus-within')) toastTimer = setTimeout(hideToast, 2000);
-    else toast.hidden = true;
-  }
-  $('[data-toast-next]').addEventListener('click', () => { toast.hidden = true; });
-  // On a phone it lies over the next activity: whoever scrolls on has read it.
-  addEventListener('scroll', () => { if (Math.abs(scrollY - toastFrom) > innerHeight * 0.35) toast.hidden = true; }, { passive: true });
+  /** Each lesson says inside itself that its star is lit, and leads to the next one. */
+  const notices = $$('[data-toy]').map(toy => {
+    const box = $('[data-next]', toy);
+    const mark = el('p', { className: 'next__star' }, box);
+    star(mark);
+    const label = el('span', {}, mark);
+    const link = el('a', { className: 'button next__go' }, box);
+    const fill = el('i', {}, link);
+    const words = el('span', {}, link);
+    link.addEventListener('click', event => { event.preventDefault(); go(link.hash.slice(1), true); });
+    return { id: toy.dataset.toy, toy, box, label, link, fill, words };
+  });
+
+  const SAMPLE = $('[data-note]').textContent;
+  const isNear = () => lit.size === STARS.length - 1;
+  const sample = () => SAMPLE + (isNear() && !lit.has('certificado') ? ' Con esta estrella suena «Alma llanera».' : '');
 
   function refresh() {
-    const count = lit.size;
-    const level = LEVEL_BY_STARS[count];
-    $$('svg', hudStars).forEach((node, i) => node.classList.toggle('is-lit', i < count));
-    $$('svg', arc).forEach((node, i) => node.classList.toggle('is-lit', i < count));
+    const count = lit.size, order = [...lit];
+    root.classList.toggle('is-near', isNear());
+    if (!$('[data-person]').hasAttribute('aria-invalid')) $('[data-note]').textContent = sample();
+    for (const group of [hudStars, arc]) $$('svg', group).forEach((node, i) => node.classList.toggle('is-lit', i < count));
     hudStars.setAttribute('aria-label', `${count} de ${STARS.length} estrellas`);
-    $('[data-points]').textContent = count * POINTS;
-    $('[data-level]').textContent = level;
-    $('[data-level-name]').textContent = LEVELS[level - 1];
-    for (const toy of $$('[data-toy]')) toy.classList.toggle('is-done', lit.has(toy.dataset.toy));
-    const missing = $('[data-missing]');
-    missing.replaceChildren();
+    $('[data-count]').textContent = count;
+    for (const { id, toy, label, link, words } of notices) {
+      const next = following(id);
+      toy.classList.toggle('is-done', lit.has(id));
+      label.textContent = `Estrella ${order.indexOf(id) + 1} de ${STARS.length}`;
+      link.href = next ? `#${next.id}` : '#amanecer';
+      words.textContent = next ? `Siguiente: ${next.leads}` : 'Ver el amanecer';
+    }
     const left = STARS.filter(item => !lit.has(item.id));
-    for (const item of left) el('a', { href: `#${item.id}`, textContent: item.name }, el('li', {}, missing));
-    missing.hidden = !left.length || !count;
+    const missing = $('[data-missing]');
+    missing.hidden = !count || !left.length;
+    if (left.length) {
+      missing.href = `#${left[0].id}`;
+      missing.textContent = left.length === 1 ? 'Te falta una actividad. Seguir' : `Te faltan ${left.length} actividades. Seguir`;
+    }
     $('#t-amanecer').textContent = left.length ? 'Llévalo a tu equipo' : 'Amaneció. Llévalo a tu equipo';
-    $('[data-restart]').hidden = !count;
-    const start = $('[data-start]');
-    start.textContent = !count ? 'Encender la primera' : left.length ? 'Seguir la lección' : 'Ver el amanecer';
-    start.href = !count ? '#equipo' : left.length ? `#${left[0].id}` : '#amanecer';
+    $('[data-song]').hidden = $('[data-restart]').hidden = left.length > 0;
     for (const wake of skies) wake();
   }
+  /** The first screen welcomes back whoever already lit a star. */
+  function greet() {
+    if (!lit.size) return;
+    const next = STARS.find(item => !lit.has(item.id));
+    const start = $('[data-start]');
+    start.textContent = next ? 'Seguir donde iba' : 'Ver el amanecer';
+    start.href = next ? `#${next.id}` : '#amanecer';
+    $('[data-progress]').textContent = next
+      ? `Llevas ${lit.size} de ${STARS.length} estrellas. Lo siguiente: ${next.leads}.`
+      : 'Las ocho estrellas están encendidas y amaneció sobre El Ávila.';
+  }
 
+  /** Seconds to read what each activity answered before the page goes on. */
+  const READING = { equipo: 6, seguir: 4, pregunta: 6, juego: 4, marca: 5, datos: 5, certificado: 5 };
   function award(id, from) {
     if (lit.has(id)) return;
-    lit.add(id);
+    // Whoever went down without the first button did take the first step.
+    lit.add('inicio').add(id);
     save();
-    const item = STARS.find(entry => entry.id === id);
-    const count = lit.size;
+    const count = lit.size, last = isDone();
     const slot = $$('svg', hudStars)[count - 1];
-    const finish = () => {
+    const land = () => {
       refresh();
-      chime(count);
-      const hint = count === 1 && !soundOn ? ' Con el sonido activado, cada una toca un cuatro.' : '';
-      announce(`Estrella ${count} de ${STARS.length}, +${POINTS} puntos.`, item.text + hint);
+      const notice = notices.find(item => item.id === id);
+      const next = following(id);
+      $('[data-announce]').textContent = last
+        ? `Encendiste las ocho estrellas y amaneció sobre El Ávila.${soundOn ? ' Suena «Alma llanera»: la detienes con el botón Música o con Escape.' : ''}`
+        : `Estrella ${count} de ${STARS.length}.${notice && next ? ` Siguiente: ${next.leads}.` : ''}`;
       if (moving) {
-        slot.animate([{ transform: 'scale(1)' }, { transform: 'scale(2.1) rotate(38deg)' }, { transform: 'scale(1)' }], { duration: 620, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+        slot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' });
         navigator.vibrate?.(18);
       }
-      if (count === STARS.length) flyAcross();
+      if (last) sing();
+      if (!notice) return;
+      notice.toy.classList.add('is-new');
+      goOn(notice, READING[id]);
     };
     const start = from?.getBoundingClientRect();
-    if (!moving || !start?.width) return finish();
+    if (!moving || !start?.width) return land();
     const end = slot.getBoundingClientRect();
-    const comet = star(document.body, {});
+    const [x0, y0] = [start.left + start.width / 2, clamp(start.top + start.height / 2, 0, innerHeight)];
+    const [x1, y1] = [end.left + end.width / 2, end.top + end.height / 2];
+    const [cx, cy] = [x0 + (x1 - x0) * 0.25, Math.min(y0, y1) - 20];
+    const comet = star(document.body);
     comet.classList.add('comet');
-    const at = (x, y, scale, turn) => ({ transform: `translate(${x - 22}px, ${y - 22}px) scale(${scale}) rotate(${turn}deg)` });
-    const x0 = start.left + start.width / 2, y0 = clamp(start.top + start.height / 2, 0, innerHeight);
-    const x1 = end.left + end.width / 2, y1 = end.top + end.height / 2;
-    comet.animate(
-      [at(x0, y0, 0.3, 0), { ...at(x0, y0 - 70, 2, 90), offset: 0.3 }, { ...at((x0 + x1) / 2, Math.min(y0, y1) - 40, 1.5, 220), offset: 0.65 }, at(x1, y1, 0.5, 360)],
-      { duration: 1150, easing: 'cubic-bezier(.5,.1,.3,1)' },
-    ).onfinish = () => { comet.remove(); finish(); };
+    comet.animate(Array.from({ length: 25 }, (_, i) => {
+      const t = i / 24, k = smooth(t), m = 1 - k;
+      const x = m * m * x0 + 2 * m * k * cx + k * k * x1, y = m * m * y0 + 2 * m * k * cy + k * k * y1;
+      return { transform: `translate(${(x - 22).toFixed(1)}px, ${(y - 22).toFixed(1)}px) scale(${(0.5 + 0.6 * Math.sin(Math.PI * t)).toFixed(3)})` };
+    }), 850).onfinish = () => { comet.remove(); land(); };
+  }
+
+  // ---- Going on: after each star the page goes down by itself, and any gesture stops it ----
+
+  const TYPING = 'input[type="text"]';
+  /** Whoever touches these again is still playing: the count only starts over. */
+  const PLAYING = '.tones, .swatches label:not(.any), .field';
+  const byTouch = matchMedia('(pointer: coarse)');
+  let clock = null, scrolling = 0, quiet = 0;
+  /** Where the page was left by itself. */
+  let parked = 0;
+  /** The section where the page stopped by itself: turning the phone must not lose it. */
+  let resting = null, width = innerWidth;
+
+  function stopClock() {
+    clock?.cancel();
+    clock = null;
+  }
+  function interrupt() {
+    stopClock();
+    cancelAnimationFrame(scrolling);
+    scrolling = 0;
+    resting = null;
+  }
+  /** The goal is asked in every step, because the page can change its shape on the way. */
+  function glide(goal, done) {
+    cancelAnimationFrame(scrolling);
+    const from = scrollY;
+    const way = () => clamp(goal(), 0, root.scrollHeight - innerHeight) - from;
+    const time = clamp(460 + Math.abs(way()) * 0.24, 600, 1300);
+    const begun = performance.now();
+    const step = now => {
+      const k = moving ? clamp((now - begun) / time, 0, 1) : 1;
+      scrollTo({ top: from + way() * smooth(smooth(k)), behavior: 'instant' });
+      if (k < 1) { scrolling = requestAnimationFrame(step); return; }
+      scrolling = 0;
+      parked = scrollY;
+      done?.();
+    };
+    scrolling = requestAnimationFrame(step);
+  }
+  function bring(missing) {
+    const top = scrollY + missing;
+    glide(() => top);
+  }
+  const topOf = section => section.getBoundingClientRect().top + scrollY;
+  /** Goes to a section and leaves it in the address, without filling the history of the browser. */
+  function go(id, focus) {
+    interrupt();
+    const section = document.getElementById(id);
+    if (document.activeElement?.matches(TYPING)) document.activeElement.blur();
+    history.replaceState(null, '', `#${id}`);
+    glide(() => topOf(section));
+    resting = section;
+    if (focus) $('h1, h2', section)?.focus({ preventScroll: true });
+  }
+  function startClock(seconds, id, fill, focus) {
+    stopClock();
+    parked = scrollY;
+    clock = (fill ?? overlay).animate(fill ? [{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }] : [], seconds * 1000);
+    clock.onfinish = () => go(id, focus);
+  }
+  const hud = $('.hud');
+  /** How much to go down so that nothing in the list is under the edge of the screen, and the bar cuts no line of words. */
+  function room(toy, nodes) {
+    const boxes = nodes.map(node => node.getBoundingClientRect()).filter(box => box.height > 1);
+    const missing = Math.max(...boxes.map(box => box.bottom)) + 16 - innerHeight;
+    if (missing <= 0) return missing;
+    let way = missing;
+    const bar = hud.getBoundingClientRect().bottom;
+    const most = Math.min(...boxes.map(box => box.top)) - bar - 8;
+    const words = $$('h2, .mission, legend, .lesson__text > p', toy.closest('.lesson')).map(node => node.getBoundingClientRect());
+    for (const { top, bottom } of words.sort((a, b) => a.top - b.top)) if (top - way < bar + 2 && bottom - way > bar - 2) way = bottom - bar + 4;
+    return Math.min(way, Math.max(most, missing));
+  }
+  function goOn(notice, seconds) {
+    const { toy, box, link, fill } = notice;
+    const id = link.hash.slice(1);
+    const here = box.getBoundingClientRect();
+    const missing = room(toy, [$('.result', toy), box]);
+    const isBelow = document.getElementById(id).getBoundingClientRect().top > here.bottom;
+    // On a low screen the button can be far below the activity: what counts is whether the visitor is still in the lesson.
+    const isAway = here.bottom < 80 || toy.closest('.lesson').getBoundingClientRect().top > innerHeight * 0.5;
+    const isWriting = byTouch.matches && document.activeElement?.matches(TYPING);
+    if (!isBelow || isAway || document.hidden) return;
+    if (isWriting) {
+      document.activeElement.addEventListener('blur', () => setTimeout(() => goOn(notice, seconds), 350), { once: true });
+      return;
+    }
+    // Without movement, or with the keyboard, the page only shows what the screen was cutting.
+    if (!moving || root.classList.contains('keys')) { if (missing > 0) bring(missing); return; }
+    const start = () => startClock(seconds, id, fill), top = scrollY + missing;
+    if (missing > 0) glide(() => top, start);
+    else start();
+  }
+  /** Writes what an activity answers. If the edge of the screen cuts it, brings it in with the room for its button. */
+  function reply(toy, text, nodes = [$('.result', toy), $('[data-next]', toy)]) {
+    nodes[0].textContent = text;
+    const missing = room(toy, nodes);
+    if (missing > 0 && missing < innerHeight * 0.5) bring(missing);
+  }
+  function watchGestures() {
+    const isPlaying = event => clock && event.target.closest?.(PLAYING);
+    addEventListener('wheel', interrupt, { passive: true });
+    addEventListener('touchmove', interrupt, { passive: true });
+    addEventListener('scroll', () => {
+      // When something above the words grows, the browser moves the page a little to keep them in place.
+      if (scrolling || performance.now() <= quiet || innerWidth !== width || Math.abs(scrollY - parked) < 60) return;
+      stopClock();
+      resting = null;
+    }, { passive: true });
+    addEventListener('resize', () => {
+      if (innerWidth === width) return;
+      width = innerWidth;
+      // The browser also moves the page when it turns: that is not the visitor.
+      quiet = performance.now() + 700;
+      const section = resting;
+      if (section) requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (resting !== section || scrolling) return;
+        scrollTo({ top: topOf(section), behavior: 'instant' });
+        parked = scrollY;
+      }));
+    });
+    addEventListener('pointerdown', event => {
+      // Turning the music off is not a wish to stay.
+      if (event.target.closest?.('[data-sound]')) return;
+      if (isPlaying(event)) clock.currentTime = 0;
+      else if (!event.target.closest?.('.next__go')) interrupt();
+    });
+    addEventListener('input', event => { if (isPlaying(event)) clock.currentTime = 0; });
+    addEventListener('keydown', event => {
+      if (event.key === 'Escape' && ringing.size) return silence();
+      const isTyping = event.target.matches?.(TYPING) && event.key !== 'Tab';
+      if (!isTyping) interrupt();
+      // Safari forgets that the keyboard is in use when the arrows move between options.
+      if (event.key === 'Tab' || (event.key.startsWith('Arrow') && !isTyping)) root.classList.add('keys');
+    });
+    addEventListener('pointerdown', () => root.classList.remove('keys'));
+    addEventListener('click', event => {
+      const link = event.target.closest?.('a[href^="#"]:not(.skip)');
+      if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      go(link.hash.slice(1), true);
+    });
+    document.addEventListener('selectionchange', () => { if (clock && String(getSelection())) interrupt(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
+    // The touch that lights the last star has to find the sound open.
+    for (const type of ['click', 'pointerup', 'keydown']) {
+      addEventListener(type, () => { if (soundOn && isNear()) openSound(); }, { capture: true, passive: true });
+    }
   }
 
   // ---- Edges between fields: bars that draw the ridge ----
 
   function edges() {
-    const fields = $$('.hero, .lesson, .benefits, .dawn');
+    const fields = $$('.hero, .lesson, .dawn, .screens, .benefits, .footer');
     fields.forEach((field, i) => {
       const next = fields[i + 1];
-      if (!next || field.matches('.hero, #equipo') || next.matches('.dawn')) return;
+      // The sky needs no edge: its city stands on the field that follows.
+      if (!next || field.matches('.hero, .dawn') || next.matches('.dawn')) return;
       const ridge = el('div', { className: 'ridge' }, field);
       ridge.setAttribute('aria-hidden', 'true');
       const color = next.matches('.field-brand') ? 'var(--brand)' : getComputedStyle(next).backgroundColor;
@@ -719,20 +924,30 @@
 
   function city(toy) {
     const view = $('.city', toy);
+    const around = [$('#t-equipo'), $('#equipo .lesson__text > p'), $('.panel', toy)];
     const departments = [
-      { id: 'ventas', name: 'Ventas', color: '#ffc21a' },
-      { id: 'operaciones', name: 'Operaciones', color: '#5fe0e8' },
-      { id: 'atencion', name: 'Atención', color: '#ff8f73' },
-      { id: 'administracion', name: 'Administración', color: '#ffffff' },
+      { name: 'Ventas', color: '#ffc21a' },
+      { name: 'Atención al cliente', color: '#ff8f73' },
+      { name: 'Operaciones', color: '#5fe0e8' },
+      { name: 'Administración', color: '#ffffff' },
     ];
     const lights = new Set();
-    let windows = [], builtFor = 0;
+    let windows = [], built = '', wide = 0;
     function build() {
-      const { width: W, height: H } = view.getBoundingClientRect();
-      if (!W || W === builtFor) return;
-      builtFor = W;
+      const frame = view.getBoundingClientRect();
+      const { width: W, height: H } = frame;
+      if (!W) return;
+      // On a computer the city passes behind the words and the panel, and no building reaches them.
+      const blocks = around.map(node => node.getBoundingClientRect())
+        .filter(box => box.top < frame.bottom - 1 && box.bottom > frame.top)
+        .map(box => ({ left: box.left - frame.left - 20, right: box.right - frame.left + 20, room: Math.round(frame.bottom - box.bottom - 26) }));
+      const key = [W, H, ...blocks.map(block => block.room)].join();
+      if (key === built) return;
+      built = key;
+      wide = W;
+      const roof = (from, to) => Math.min(H - 6, ...blocks.filter(block => block.left < to && block.right > from).map(block => block.room));
       const rand = seeded(23);
-      const u = clamp(H / 420, 0.7, 1.12);
+      const u = W < 940 ? 0.62 : clamp(H / 420, 0.75, 1.12);
       view.replaceChildren();
       view.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const hill = (foot, rise, fill, from) => {
@@ -743,16 +958,17 @@
       hill(0.34, 0.6, '#0e2d78', 0);
       hill(0.2, 0.42, '#0c2768', 0.31);
       for (let x = -10; x < W;) {
-        const w = (28 + rand() * 46) * u, h = (120 + rand() * rand() * 250) * u;
-        draw('rect', { x: x.toFixed(1), y: (H - h).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), fill: '#0b2261' }, view);
+        const w = (28 + rand() * 46) * u, h = Math.min((120 + rand() * rand() * 250) * u, roof(x, x + w));
+        if (h > 8) draw('rect', { x: x.toFixed(1), y: (H - h).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), fill: '#0b2261' }, view);
         x += w + rand() * 7 * u;
       }
       windows = [];
       for (let x = 6 * u, n = 0; x < W; n++) {
         const columns = 2 + Math.floor(rand() * 3);
-        const rows = 4 + Math.floor(rand() ** 1.25 * 12);
-        const w = (columns * 17 + 11) * u, h = (rows * 19 + 14) * u;
-        draw('rect', { x: x.toFixed(1), y: (H - h).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), fill: n % 2 ? '#04102f' : '#071b4d' }, view);
+        const w = (columns * 17 + 11) * u;
+        const rows = Math.min(4 + Math.floor(rand() ** 1.25 * 12), Math.floor((roof(x, x + w) / u - 14) / 19));
+        const h = (rows * 19 + 14) * u;
+        if (rows > 0) draw('rect', { x: x.toFixed(1), y: (H - h).toFixed(1), width: w.toFixed(1), height: h.toFixed(1), fill: n % 2 ? '#04102f' : '#071b4d' }, view);
         for (let row = 0; row < rows; row++) {
           for (let column = 0; column < columns; column++) {
             const node = draw('rect', { class: 'window', x: (x + (9 + column * 17) * u).toFixed(1), y: (H - h + (11 + row * 19) * u).toFixed(1), width: (9 * u).toFixed(1), height: (11 * u).toFixed(1), rx: 1.5 }, view);
@@ -764,8 +980,8 @@
         x += w + (2 + rand() * 6) * u;
       }
     }
-    new ResizeObserver(build).observe(view);
-    build();
+    const watch = new ResizeObserver(build);
+    for (const node of [view, ...around]) watch.observe(node);
 
     const pills = $('[data-departments]', toy);
     departments.forEach((department, i) => {
@@ -777,18 +993,17 @@
       event.preventDefault();
       const data = new FormData(event.target);
       const index = Number(data.get('departamento'));
-      const days = Number(data.get('plazo'));
       const chosen = windows.filter(({ department }) => department === index);
       lights.add(index);
       for (const { node, at } of chosen) {
-        node.style.transitionDelay = moving ? `${Math.round((at / builtFor) * 1300)}ms` : '0ms';
+        node.style.transitionDelay = moving ? `${Math.round((at / wide) * 1100)}ms` : '0ms';
         node.style.fill = departments[index].color;
       }
       const due = new Date();
-      due.setDate(due.getDate() + days);
+      due.setDate(due.getDate() + Number(data.get('plazo')));
       const date = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long' }).format(due);
-      $('.result', toy).textContent = `${chosen.length} personas de ${departments[index].name} ya tienen el curso. Vence el ${date}, con recordatorios automáticos antes de esa fecha.`;
-      setTimeout(() => award('equipo', event.target), moving ? 1300 : 0);
+      reply(toy, `${chosen.length} personas de ${departments[index].name} ya tienen el curso. Vence el ${date} y el recordatorio sale solo antes.`);
+      setTimeout(() => award('equipo', $('[type=submit]', toy)), moving ? 1100 : 0);
     });
   }
 
@@ -906,7 +1121,7 @@
     const box = $('.player', toy);
     const film = createFilm($('.player__scene', toy));
     const time = seconds => `0:${String(Math.floor(seconds)).padStart(2, '0')}`;
-    let now = 0, saved = 0, playing = false, last = 0, resumed = false;
+    let now = 0, saved = 0, playing = false, last = 0;
 
     function show() {
       film(now);
@@ -934,14 +1149,14 @@
     $('.player__scene', box).addEventListener('click', toggle);
     const bar = $('.player__bar', box);
     $('[data-leave]', box).addEventListener('click', () => {
-      if (now < 1) { $('.result', toy).textContent = 'Primero dale play y deja correr el video un momento.'; return; }
+      if (now < 1) { reply(toy, 'Primero dale play y deja correr el video un momento.'); return; }
       setPlaying(false);
       // Whoever saw it to the end comes back to its last second, not to the start.
       saved = Math.min(now, FILM_SECONDS - 1);
       $('[data-saved]', box).textContent = time(saved);
       $('.player__home', box).hidden = false;
       bar.inert = true;
-      $('.result', toy).textContent = `Saliste en ${time(saved)}. Cuando vuelvas, sigue desde ahí.`;
+      reply(toy, `Saliste en ${time(saved)}. Cuando vuelvas, sigue desde ahí.`);
       $('[data-resume]', box).focus({ preventScroll: true });
     });
     $('[data-resume]', box).addEventListener('click', () => {
@@ -951,8 +1166,8 @@
       show();
       setPlaying(true);
       $('[data-play]', box).focus({ preventScroll: true });
-      $('.result', toy).textContent = `Continúas en ${time(saved)}, sin buscar nada.`;
-      if (!resumed) { resumed = true; setTimeout(() => award('seguir', $('.track', box)), 700); }
+      reply(toy, `Continúas en ${time(saved)}. Igual si vuelves desde otro dispositivo.`);
+      setTimeout(() => award('seguir', $('[data-play]', box)), 700);
     });
     new IntersectionObserver(([entry]) => { if (!entry.isIntersecting && playing) setPlaying(false); }).observe(box);
     new ResizeObserver(show).observe($('.player__scene', box));
@@ -1007,7 +1222,7 @@
       wide += ((species?.wide ?? 1) - wide) * ease;
       tall += ((species?.tall ?? 1) - tall) * ease;
       angle = 0.4 + lean * 0.9 + (still ? 0 : Math.sin(now * 0.32) * 0.3);
-      const S = Math.min(H * 0.46, W * 0.41);
+      const S = Math.min(H * 0.405, W * 0.41);
       const ox = W / 2, oy = H - S * 0.3;
       const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
       const project = ([x, y, z]) => {
@@ -1114,16 +1329,18 @@
       { name: 'Samán', shades: ['#5aa86c', '#86cb93', '#3b8650'], wide: 1.3, tall: 0.62, text: 'El samán se luce por su copa ancha y verde. Prueba con otro.' },
     ];
     const options = $('.options', toy);
+    let waiting = 0;
     const buttons = OPTIONS.map(option => {
       const button = el('button', { type: 'button', className: 'option' }, options);
       el('i', {}, button).style.setProperty('--petal', option.shades[0]);
       el('span', { textContent: option.name }, button);
       button.addEventListener('click', () => {
+        clearTimeout(waiting);
         for (const other of buttons) other.classList.remove('is-right', 'is-wrong');
         button.classList.add(option.right ? 'is-right' : 'is-wrong');
         tree.bloom(option);
-        $('.result', toy).textContent = option.text;
-        if (option.right) setTimeout(() => award('pregunta', button), moving ? 1100 : 0);
+        reply(toy, option.text);
+        if (option.right) waiting = setTimeout(() => award('pregunta', button), moving ? 1100 : 0);
       });
       return button;
     });
@@ -1133,21 +1350,25 @@
 
   function tones(toy) {
     const COPY = {
-      LUDICO: { level: 'Nivel 4: Paso firme', goal: '¡Meta del día cumplida!', note: 'Lúdico: animaciones, nombre del nivel, cofres y confeti al cumplir la meta.' },
-      SOBRIO: { level: 'Nivel 4', goal: 'Cumpliste tu meta de hoy.', note: 'Sobrio: los mismos datos, sin animaciones ni confeti.' },
-      OFF: { level: '', goal: '', note: 'Apagado: solo el avance del curso. Los puntos se siguen registrando.' },
+      LUDICO: { level: 'Nivel 4: Paso firme', goal: '¡Meta del día cumplida!', note: 'Animaciones, nombre del nivel, cofres y confeti al cumplir la meta.' },
+      SOBRIO: { level: 'Nivel 4', goal: 'Cumpliste tu meta de hoy.', note: 'Los mismos datos, sin animaciones ni confeti.' },
+      OFF: { note: 'Solo el avance del curso. Los puntos se siguen registrando.' },
     };
-    const board = $('.board', toy);
+    const board = $('.board', toy), course = $('.course', toy);
     const seen = new Set(['LUDICO']);
+    const trim = () => board.style.setProperty('--shown', board.dataset.tone === 'OFF' ? `${course.offsetTop * 2 + course.offsetHeight}px` : '100%');
+    new ResizeObserver(trim).observe(board);
     $('.tones', toy).addEventListener('change', event => {
-      const tone = event.target.value;
-      board.dataset.tone = tone;
-      $('[data-board-level]', toy).textContent = COPY[tone].level;
-      $('[data-board-goal]', toy).textContent = COPY[tone].goal;
-      $('.result', toy).textContent = COPY[tone].note;
-      if (tone === 'LUDICO') burst($('.ring', board), 34);
-      seen.add(tone);
-      if (seen.size === 3) setTimeout(() => award('juego', board), 500);
+      const { level, goal, note } = COPY[event.target.value];
+      board.dataset.tone = event.target.value;
+      trim();
+      if (level) {
+        $('[data-board-level]', toy).textContent = level;
+        $('[data-board-goal]', toy).textContent = goal;
+      }
+      $('.result', toy).textContent = note;
+      seen.add(event.target.value);
+      if (seen.size === 3) setTimeout(() => award('juego', $('.tones', toy)), 500);
     });
   }
 
@@ -1163,12 +1384,14 @@
   const css = rgb => `rgb(${rgb.map(value => Math.round(value * 255)).join(' ')})`;
   const INK = parse('#10204a');
   const PAPER = [1, 1, 1];
+  const BLACK = [0, 0, 0];
 
   function brand(toy) {
-    const COLORS = [['Guacamaya', '#c5301a'], ['Araguaney', '#ffc21a'], ['Ávila', '#0b6b4b'], ['Caribe', '#0a7f91'], ['Flor de mayo', '#a3307e'], ['Cacao', '#5b3a29']];
+    const COLORS = [['Guacamaya', '#c5301a'], ['Araguaney', '#ffc21a'], ['Ávila', '#0b6b4b'], ['Caribe', '#0a7f91'], ['Azul', '#1668c7'], ['Flor de mayo', '#a3307e']];
+    const FIRST = '#a3307e';
     const input = $('[data-company]', toy);
     const covers = $$('.mock__cover', toy);
-    let named = false, painted = false;
+    let named = false, painted = false, waiting = 0;
     for (const cover of covers) for (let n = 0; n < 34; n++) el('i', {}, cover).style.setProperty('--n', n);
 
     function pattern(name) {
@@ -1182,31 +1405,35 @@
     }
     function paint(hex) {
       const color = parse(hex);
-      const on = contrast(color, PAPER) >= contrast(color, INK) ? PAPER : INK;
+      const best = contrast(color, PAPER) >= contrast(color, INK) ? PAPER : INK;
+      const on = contrast(color, best) >= 4.5 ? best : BLACK;
       let text = color;
       while (contrast(text, PAPER) < 4.5) text = text.map(value => value * 0.94);
       for (const [name, value] of [['--brand', css(color)], ['--on-brand', css(on)], ['--brand-text', css(text)]]) root.style.setProperty(name, value);
-      return contrast(color, on);
+      return contrast(color, best);
     }
-    function check() {
-      if (named && painted) setTimeout(() => award('marca', $('.mock__logo', toy)), 500);
+    /** The star waits for the last letter: nobody writes the name of a company at once. */
+    function check(wait) {
+      clearTimeout(waiting);
+      if (named && painted) waiting = setTimeout(() => award('marca', $('.swatches', toy)), wait);
     }
     const swatches = $('[data-swatches]', toy);
     const pick = (hex, name) => {
-      const value = paint(hex);
+      const isClear = paint(hex) >= 4.5;
       painted = true;
-      $('.result', toy).textContent = `${name}: contraste ${value.toFixed(1).replace('.', ',')} a 1. ${value >= 4.5 ? 'Se lee bien.' : 'Queda justo; en Aula Core verías el aviso.'}`;
-      check();
+      $('.result', toy).textContent = isClear ? `${name} se lee bien. Tus correos y certificados también lo llevan.` : `${name} se lee justo. Aula Core te avisaría.`;
+      check(500);
     };
     for (const [name, hex] of COLORS) {
       const label = el('label', { title: name }, swatches);
-      const radio = el('input', { type: 'radio', name: 'color', value: hex }, label);
+      const radio = el('input', { type: 'radio', name: 'color', value: hex, checked: hex === FIRST }, label);
       radio.setAttribute('aria-label', name);
       el('span', {}, label).style.setProperty('--swatch', hex);
-      radio.addEventListener('change', () => pick(hex, name));
+      // «click» and not «change»: the color of the start is already chosen, and it can be the one they want.
+      radio.addEventListener('click', () => pick(hex, name));
     }
     const any = el('label', { className: 'any', title: 'Otro color' }, swatches);
-    const picker = el('input', { type: 'color', value: '#a3307e' }, any);
+    const picker = el('input', { type: 'color', value: FIRST }, any);
     picker.setAttribute('aria-label', 'Otro color');
     el('span', {}, any);
     picker.addEventListener('input', () => {
@@ -1220,8 +1447,10 @@
       for (const node of $$('[data-initial]', toy)) node.textContent = [...name][0].toUpperCase();
       pattern(name);
       named = [...input.value.trim()].length > 1;
+      check(1200);
     });
-    input.addEventListener('change', check);
+    input.addEventListener('change', () => check(0));
+    input.addEventListener('keydown', event => { if (event.key === 'Enter') input.blur(); });
     pattern('Tu Empresa');
   }
 
@@ -1231,23 +1460,21 @@
     const CARDS = [
       { name: 'Tu nombre', answer: 'yes', why: 'Con el nombre crea tu perfil y emite tu certificado.' },
       { name: 'Tu contraseña de Google', answer: 'no', why: 'Esa contraseña se queda en Google. Aula Core nunca la ve.' },
-      { name: 'Tu correo', answer: 'yes', why: 'El correo identifica tu cuenta. Ahí llegan los avisos de tus cursos, si tu organización los activa.' },
-      { name: 'Tus archivos', answer: 'no', why: 'No pide acceso a tu Drive ni a tu OneDrive.' },
-      { name: 'Tu foto', answer: 'yes', why: 'La foto de tu cuenta aparece en tu perfil.' },
-      { name: 'Tus conversaciones', answer: 'no', why: 'No pide acceso a tus mensajes ni a tu calendario.' },
+      { name: 'Tu correo', answer: 'yes', why: 'El correo identifica tu cuenta y recibe los avisos de tus cursos.' },
+      { name: 'Tus archivos', answer: 'no', why: 'No pide acceso a tu Drive ni a tu OneDrive. Y solo entran los dominios que autorizas.' },
     ];
     const stack = $('.deck', toy);
     const card = $('.deck__card', toy);
     let index = 0, drag = null, busy = false;
     const show = () => {
-      card.textContent = CARDS[index]?.name ?? 'Listo';
+      card.textContent = CARDS[index]?.name ?? 'Eso es todo';
       stack.dataset.left = String(Math.min(2, Math.max(0, CARDS.length - index - 1)));
     };
     function answer(choice, dx = choice === 'yes' ? -1 : 1) {
       const current = CARDS[index];
       if (busy || !current) { card.style.transform = ''; return; }
       const right = current.answer === choice;
-      $('.result', toy).textContent = current.why;
+      reply(toy, current.why);
       if (!right) {
         card.style.transform = '';
         if (moving) card.animate([0, -14, 12, -8, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 380 });
@@ -1291,15 +1518,16 @@
     card.addEventListener('pointercancel', () => { drag = null; card.style.transform = ''; });
     show();
   }
-
-  // ---- Activity: the certificate, a sheet that leans towards the pointer ----
+  // ---- Activity: the certificate ----
 
   function certificate(toy) {
     const paper = $('.certificate', toy);
     const bars = $('.certificate__bars', toy);
     const input = $('[data-person]', toy);
     const target = $('.certificate__name', toy);
-    const submit = $('[type=submit]', toy);
+    const note = $('[data-note]', toy);
+    const offer = [$('[data-issue]', toy), note];
+    const verified = $('[data-verified]', toy);
     for (let n = 0; n < 72; n++) {
       const bar = el('i', {}, bars);
       bar.style.setProperty('--h', ridgeAt(n / 71).toFixed(3));
@@ -1312,76 +1540,121 @@
       edge += `${i ? 'L' : 'M'}${(60 + Math.cos(angle) * r).toFixed(1)} ${(60 + Math.sin(angle) * r).toFixed(1)}`;
     }
     $('.seal__edge', toy).setAttribute('d', `${edge}Z`);
-    const lean = (x, y) => { paper.style.setProperty('--lean-x', `${x.toFixed(2)}deg`); paper.style.setProperty('--lean-y', `${y.toFixed(2)}deg`); };
-    paper.addEventListener('pointermove', event => {
-      if (!moving || event.pointerType === 'touch') return;
-      const box = paper.getBoundingClientRect();
-      lean((0.5 - (event.clientY - box.top) / box.height) * 7, ((event.clientX - box.left) / box.width - 0.5) * 9);
+    input.addEventListener('input', () => {
+      if (!input.hasAttribute('aria-invalid')) return;
+      input.removeAttribute('aria-invalid');
+      note.textContent = sample();
     });
-    paper.addEventListener('pointerleave', () => lean(0, 0));
     toy.addEventListener('submit', event => {
       event.preventDefault();
-      const check = $('.verify', toy);
       if (paper.classList.contains('is-issued')) {
+        if (verified.hidden) return;
         paper.classList.remove('is-issued');
         input.hidden = false;
-        target.hidden = true;
-        check.hidden = true;
-        $('[data-announce]').textContent = '';
-        submit.textContent = 'Emitir mi certificado';
+        target.hidden = verified.hidden = true;
+        for (const node of offer) node.hidden = false;
+        $('[data-date]', toy).textContent = '';
+        $('[data-code]', toy).textContent = 'AC-····-····';
+        $('.result', toy).textContent = $('[data-announce]').textContent = '';
         input.select();
         return;
       }
       const name = input.value.trim().replace(/\s+/g, ' ');
       if ([...name].length < 2) {
-        $('.result', toy).textContent = 'Escribe tu nombre para emitirlo.';
-        input.focus();
+        reply(toy, 'Escribe tu nombre para emitirlo.', [note]);
+        input.setAttribute('aria-invalid', 'true');
+        input.focus({ preventScroll: true });
         return;
       }
+      const typed = document.activeElement === input && !byTouch.matches;
       input.blur();
       const letters = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
       const code = [...crypto.getRandomValues(new Uint8Array(8))].map(value => letters[value % letters.length]).join('');
-      const date = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+      const date = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
       target.textContent = name;
-      target.classList.toggle('is-long', [...name].length > 22);
+      target.classList.toggle('is-long', [...name].length > 20);
       input.hidden = true;
       target.hidden = false;
       $('[data-date]', toy).textContent = date;
       $('[data-code]', toy).textContent = `AC-${code.slice(0, 4)}-${code.slice(4)}`;
-      $('[data-verify]', toy).textContent = `Auténtico y vigente. A nombre de ${name}, emitido el ${date}. Así responde la página pública de un certificado.`;
       $('.result', toy).textContent = '';
-      submit.textContent = 'Emitir otro';
       paper.classList.add('is-issued');
       setTimeout(() => {
-        check.hidden = false;
-        burst($('.seal', toy), 70);
-        if (lit.has('certificado')) $('[data-announce]').textContent = `Certificado verificado a nombre de ${name}.`;
+        const byKeyboard = typed || document.activeElement === offer[0];
+        for (const node of offer) node.hidden = true;
+        verified.hidden = false;
+        if (byKeyboard) $('[data-again]', toy).focus({ preventScroll: true });
+        burst($('.seal', toy), 44);
+        $('.result', toy).textContent = `Certificado de muestra emitido a nombre de ${name}.`;
         award('certificado', $('.seal', toy));
       }, moving ? 2000 : 0);
     });
   }
 
-  // ---- The invitation to turn the sound on ----
+  // ---- The real screens, one at a time ----
 
-  const tip = $('[data-tip]');
-  let tipTimer = 0;
-  function hideTip() {
-    clearTimeout(tipTimer);
-    tip.hidden = true;
+  function screens() {
+    const stage = $('[data-screens]');
+    const list = $('[data-tabs]');
+    const panels = $$('.screen', stage);
+    let shown = 0;
+    const tabs = panels.map((panel, i) => {
+      const tab = el('button', { type: 'button', id: `pestana-${i + 1}`, textContent: panel.dataset.name }, list);
+      panel.id = `pantalla-${i + 1}`;
+      for (const [node, attributes] of [[tab, { role: 'tab', 'aria-controls': panel.id }], [panel, { role: 'tabpanel', 'aria-labelledby': tab.id }]]) {
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+      }
+      tab.addEventListener('click', () => choose(i));
+      return tab;
+    });
+    function choose(next) {
+      shown = next;
+      tabs.forEach((tab, i) => { tab.setAttribute('aria-selected', String(i === shown)); tab.tabIndex = i === shown ? 0 : -1; });
+      panels.forEach((panel, i) => { panel.hidden = i !== shown; });
+    }
+    list.addEventListener('keydown', event => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      choose((shown + step + tabs.length) % tabs.length);
+      tabs[shown].focus();
+    });
+    // The other screens come when this one is near, so that changing never shows an empty frame.
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const used = matchMedia('(min-width: 1160px)').matches ? 'img' : 'picture img';
+      for (const image of $$(used, stage)) image.loading = 'eager';
+    }, { rootMargin: '60% 0px' }).observe(stage);
+    stage.classList.add('is-tabbed');
+    choose(0);
   }
-  function inviteToListen() {
-    tipTimer = setTimeout(() => { tip.hidden = false; }, moving ? 1800 : 0);
-    tip.addEventListener('click', () => { setSound(true); $('[data-sound]').focus({ preventScroll: true }); });
-    addEventListener('scroll', () => { if (scrollY > innerHeight * 0.5) hideTip(); }, { passive: true });
+
+  function contact() {
+    for (const button of $$('[data-copy]')) copies(button, $('[data-address]', button.parentElement));
+  }
+  function copies(button, address) {
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(address.textContent);
+        button.textContent = 'Copiado';
+        $('[data-announce]').textContent = 'Correo copiado.';
+        clearTimeout(timer);
+        timer = setTimeout(() => { button.textContent = 'Copiar'; }, 2500);
+      } catch {
+        // Without permission for the clipboard, the address stays selected to copy it by hand.
+        getSelection().selectAllChildren(address);
+      }
+    });
   }
 
   // ---- Start ----
 
   root.classList.add('js');
   load();
-  $('[data-sound]').addEventListener('click', () => setSound(!soundOn));
-  $('[data-motion]').addEventListener('click', () => setMotion(!moving));
-  wantsCalm.addEventListener('change', () => setMotion(!wantsCalm.matches));
+  greet();
+  for (const title of $$('main :is(h1, h2)')) title.tabIndex = -1;
 
   createSky($('.hero__sky'), {
     text: () => $('.hero__text'),
@@ -1397,37 +1670,55 @@
       });
     },
   });
-  createSky($('.dawn__sky'), { text: () => $('.dawn__card'), openness: () => lit.size / STARS.length });
+  // The sun waits for whoever lit the eight stars to be there to see it come out.
+  let dawned = isDone();
+  createSky($('.dawn__sky'), {
+    full: true,
+    text: () => $('.dawn__card'),
+    openness: () => (dawned || !moving ? lit.size : Math.min(lit.size, STARS.length - 1)) / STARS.length,
+  });
+  new IntersectionObserver(([entry]) => { if (entry.isIntersecting && isDone()) dawned = true; }, { threshold: 0.35 }).observe($('.dawn'));
+  // The words of the first screen change when nobody sees them, because they move the picture.
+  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) greet(); }).observe($('.hero'));
+
+  let arrival = 0;
+  new IntersectionObserver(([entry]) => {
+    clearTimeout(arrival);
+    if (entry.isIntersecting && !lit.size) arrival = setTimeout(() => award('inicio'), 700);
+  }, { rootMargin: '0px 0px -40% 0px' }).observe($('#t-equipo'));
+
+  $('[data-sound]').addEventListener('click', () => {
+    setSound(!soundOn);
+    if (soundOn) (isDone() ? sing : tune)();
+  });
+  $('[data-song]').addEventListener('click', () => { setSound(true); sing(); });
+  for (const button of $$('[data-motion]')) button.addEventListener('click', () => setMotion(!moving));
+  wantsCalm.addEventListener('change', () => setMotion(!wantsCalm.matches));
 
   $('[data-start]').addEventListener('click', event => {
-    const start = event.currentTarget;
-    // Without movement the link jumps at once, and the notice has to come up after the jump.
-    if (lit.has('inicio') || !moving) { setTimeout(() => award('inicio', start), 120); return; }
     event.preventDefault();
+    const start = event.currentTarget;
+    const id = start.hash.slice(1);
+    if (lit.has('inicio') || !moving) { award('inicio', start); go(id, true); return; }
     award('inicio', start);
-    const from = scrollY;
-    // The address and not scrollIntoView: it also takes the keyboard there.
-    setTimeout(() => { if (Math.abs(scrollY - from) < 40) location.hash = 'equipo'; }, 3800);
+    startClock(1.7, id, null, true);
   });
   $('[data-restart]').addEventListener('click', () => {
     lit.clear();
     save();
-    scrollTo(0, 0);
+    // Without this the browser would put the new page where the old one was.
+    history.scrollRestoration = 'manual';
+    history.replaceState(null, '', location.pathname);
+    scrollTo({ top: 0, behavior: 'instant' });
     location.reload();
   });
 
-  $$('.role__ridge').forEach((ridge, k) => {
-    for (let n = 0; n < 30; n++) el('i', {}, ridge).style.setProperty('--h', (ridgeAt((k + n / 29) / 4) ** 2.2).toFixed(3));
-  });
-
   const TOYS = { equipo: city, seguir: player, pregunta: question, juego: tones, marca: brand, datos: deck, certificado: certificate };
-  for (const toy of $$('[data-toy]')) TOYS[toy.dataset.toy](toy);
-  // Safari forgets that the keyboard is in use when the arrows move between options.
-  addEventListener('keydown', () => root.classList.add('keys'));
-  addEventListener('pointerdown', () => root.classList.remove('keys'));
+  for (const { id, toy } of notices) TOYS[id](toy);
+  screens();
+  contact();
+  watchGestures();
   edges();
   setMotion(moving);
   refresh();
-  inviteToListen();
-  if (lit.size && lit.size < STARS.length) announce(`Sigues con tus ${lit.size} ${lit.size === 1 ? 'estrella' : 'estrellas'}.`, 'Continúa donde te quedaste.');
 })();
