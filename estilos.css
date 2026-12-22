@@ -73,9 +73,10 @@ html:not(.js) .js-only { display: none; }
 }
 .skip:focus { transform: none; }
 
-/* The mark: seven bars that draw an A, with the sun in its counter. */
-.mark__bars { fill: currentcolor; }
-.mark__sun { fill: var(--sun, var(--araguaney)); }
+/* The mark: a macaw that draws an A, in its colours for a dark background. The seal prints it in two inks. */
+.mark__head { fill: var(--mark-head, var(--macaw-bright)); }
+.mark__feather { fill: var(--mark-feather, var(--araguaney)); }
+.mark__wing { fill: var(--mark-wing, var(--turquoise)); }
 
 /* ---- Buttons ---- */
 .button {
@@ -374,9 +375,9 @@ legend { margin-bottom: 8px; font-weight: 600; }
 .certificate__name.is-long { font-size: clamp(1.45rem, 3.4vw, 2.3rem); }
 .certificate__foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; width: 100%; margin-top: 14px; font-size: 1rem; line-height: 1.35; }
 .signature { width: min(150px, 100%); height: auto; margin-inline: auto; fill: none; stroke: var(--blue); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.seal { width: clamp(84px, 12vw, 124px); color: var(--white); --sun: var(--araguaney); transform: rotate(-8deg); }
+.seal { width: clamp(84px, 12vw, 124px); --mark-head: var(--white); --mark-wing: var(--white); transform: rotate(-8deg); }
 .seal__edge { fill: var(--macaw); }
-.certificate:not(.is-issued) .seal { color: transparent; --sun: transparent; }
+.certificate:not(.is-issued) .seal { --mark-head: transparent; --mark-feather: transparent; --mark-wing: transparent; }
 .certificate:not(.is-issued) .seal__edge { fill: none; }
 .seal__ghost { fill: none; stroke: #c9a27a; stroke-width: 3; stroke-dasharray: 9.6 7.68; }
 .is-issued .seal__ghost { display: none; }
