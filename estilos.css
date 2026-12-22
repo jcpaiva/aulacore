@@ -729,14 +729,81 @@ legend { margin-bottom: 0.375rem; }
   #equipo .panel .pills span { border-color: #7f93c9; }
   #equipo .panel .pills input:checked + span { background: var(--white); border-color: var(--white); color: var(--ink); }
   #equipo .panel .button--ink { background: var(--araguaney); color: var(--ink); }
-  #equipo .panel .next__flower svg { fill: var(--araguaney); }
   #equipo .panel .pills input:focus-visible + span, .keys #equipo .panel .pills input:focus + span { outline-color: var(--white); }
   .screens__stage { justify-items: center; }
 }
 @media (max-width: 38.75em) {
-  :root { --bar: 4rem; }
+  /*
+   * From its title to its button a lesson takes one window. A high one also shows the first words
+   * of the explanation, all of them or none, so that its edge cuts no line. Each picture takes what
+   * the rest of its lesson leaves: no text can push the button out.
+   */
+  :root { --bar: 4rem; --air: clamp(0.5rem, 1.5svh, 0.875rem); --below: clamp(0rem, 100 * (100svh - 50rem), 7.75rem); }
+  .toy { min-height: calc(min(100svh - var(--below), 52rem) - var(--bar) - 2 * var(--air) - var(--rows, 2) * var(--title) - var(--foot, 1.125rem)); }
+  #equipo { --foot: calc(1.125rem - var(--air)); --picture: 5.5rem; }
+  #seguir { --picture: 10rem; }
+  #pregunta { --foot: calc(0.375rem - var(--air)); --picture: 8rem; }
+  #marca { --rows: 1; --picture: 7rem; }
+  #datos { --lines: 2; --picture: 6.5rem; }
+  #certificado { padding-bottom: 3rem; }
+  :is(#equipo, #pregunta) .toy, .player { grid-template-rows: 1fr auto; }
+  :is(#seguir, #marca, #datos, #certificado) .toy { grid-template-rows: auto 1fr; }
+  #juego .toy { grid-template-rows: auto auto 1fr; }
+  .city, .player__scene, .tree, .mock, .deck { height: var(--picture); min-height: 100%; }
   .hud { top: 0; gap: 0.5rem; width: 100%; margin-top: 0; padding: max(0.5rem, env(safe-area-inset-top)) max(0.625rem, env(safe-area-inset-right)) 0.5rem max(0.875rem, env(safe-area-inset-left)); border-radius: 0 0 var(--round) var(--round); }
-  .tray ul { min-height: 2.75rem; }
+  .lesson, .screens, .benefits { padding-top: calc(var(--bar) + var(--air)); }
+  .lesson, .toy, .panel, .board, .assign, .paint, .after, .issue__row { gap: var(--air); }
+  .result { min-height: calc(var(--lines, 1) * 1.4em); line-height: 1.4; }
+  legend, .field > span { line-height: 1.25; }
+  legend { margin-bottom: 0.25rem; }
+  .mission, .result, .question legend, .board__top p, .tray li { text-wrap: balance; }
+  .facts li, .roles li { text-wrap: pretty; }
+  .lesson > .lesson__text { margin-top: 0.75rem; }
+  /* The place of the button, seen from the start: the flower of the lesson is still closed in it. */
+  .toy:not(.is-done, .issue) .next { visibility: visible; justify-content: center; border: 0.125rem dashed color-mix(in srgb, currentcolor 45%, transparent); border-radius: var(--round-small); }
+  .toy:not(.is-done, .issue) .next__flower { display: flex; }
+  .toy:not(.is-done, .issue) .next__flower svg { --heart: transparent; fill: transparent; stroke: currentcolor; }
+  .toy:not(.is-done, .issue) :is(.next__flower span, .next__go) { display: none; }
+  /* The words under the city first ask and then answer. */
+  #equipo h2 { margin-bottom: 0; }
+  #equipo .panel { padding-top: 0.625rem; }
+  #equipo .lesson__text { margin-top: 0; padding-top: 1.5rem; }
+  #equipo .is-done .button--ink { border-color: #7f93c9; background: none; color: var(--white); }
+  #equipo .after { display: contents; }
+  #equipo :is(.mission, .result) { grid-area: 1 / 1; }
+  #equipo .mission { min-height: calc(var(--lines) * 1.35rem); }
+  #equipo .result { align-self: center; min-height: 0; margin-left: 2.5rem; font-size: var(--small); line-height: 1.35; }
+  #equipo .result::before { content: none; }
+  #equipo .panel:has(.result:not(:empty)) .mission span { visibility: hidden; }
+  .tree { min-height: calc(100% + 1.375rem); }
+  #pregunta .panel { padding-block: 0.75rem; }
+  #pregunta .result { font-size: var(--small); }
+  .question legend { margin-bottom: 0.5rem; font-size: 1.25rem; }
+  .option { min-height: 3rem; }
+  .board { align-content: space-evenly; padding-block: 0.875rem; }
+  /* The window stands over the controls that paint it, and shows as much of the platform as fits. */
+  .paint { display: contents; }
+  .paint__preview { display: none; }
+  .paint .mission { order: -2; }
+  .mock { container-type: size; order: -1; }
+  .mock__side { padding-top: 0.75rem; }
+  .mock__main { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0.5rem; padding: 0.75rem; min-height: 0; }
+  .mock__course { grid-template-rows: minmax(0, 1fr); align-content: stretch; gap: 0.5rem; min-height: 0; }
+  .mock__cover { height: auto; }
+  .mock__course p { line-height: 1.3; }
+  .swatches > div { height: 3.25rem; }
+  @container (max-height: 14.9375rem) { .mock__button { display: none; } }
+  @container (max-height: 7.4375rem) { .mock__course { display: none; } }
+  /* What the sign-in shares: the explanation goes under the activity, as in the other lessons, and each card has its place. */
+  #datos .lead { order: 1; margin-top: 0.75rem; }
+  #datos .lesson__text { margin-top: 1.25rem; }
+  .deck { grid-template-rows: minmax(0, 1fr); align-items: start; }
+  .deck__card, .deck::before, .deck::after { height: calc(100% - 1.125rem); transform-origin: 50% 100%; }
+  .tray ul { grid-template-rows: 3rem 3rem; min-height: 0; }
+  .tray ul::before, .tray ul::after { content: ""; grid-area: 1 / 1; border: 0.125rem dashed rgb(16 32 74 / 0.4); border-radius: 0.625rem; }
+  .tray ul::after { grid-row: 2; }
+  .tray li { z-index: 1; grid-area: 1 / 1; padding-block: 0.25rem; }
+  .tray li:nth-child(2) { grid-row: 2; }
   body:not(.legal) .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .hud__count { display: none; }
   .hud__flowers svg { width: 1.1875rem; height: 1.1875rem; }
@@ -744,14 +811,16 @@ legend { margin-bottom: 0.375rem; }
   .hud [data-motion] { display: none; }
   /* The switch of the music takes the place of the button from the flower before the song. */
   html:not(.is-singing, .is-near) .hud [data-sound], :is(.is-singing, .is-near) .hud__write { display: none; }
-  .hero { --words: 23.5rem; }
+  /* The words stand at the foot of the window, and the sky takes what they leave. */
+  .hero, .dawn { align-items: end; padding-bottom: 1.125rem; }
+  .hero { padding-top: 9.375rem; }
+  .dawn { padding-top: 15.625rem; }
   .hero__game { font-size: var(--small); line-height: 1.5; }
-  .hero .button { padding-inline: 1.125rem; font-size: var(--small); }
+  :is(.hero, .dawn) .button { padding-inline: 1.125rem; font-size: var(--small); }
   .hero .button--text { padding-inline: 0.5rem; }
   .next__go { width: 100%; }
-  .question legend { font-size: 1.25rem; }
-  .footer__love { flex-direction: column; gap: 0.375rem; }
-  .player { margin-inline: calc(var(--side) * -1); border-radius: 0; }
+  .footer__love { flex-direction: column; gap: 0.375rem; text-wrap: balance; }
+  .player { display: grid; margin-inline: calc(var(--side) * -1); border-radius: 0; }
   .player__bar { padding-inline: var(--side); }
   .board__level { font-size: 1.125rem; }
   .board .course { display: none; }
@@ -759,30 +828,107 @@ legend { margin-bottom: 0.375rem; }
   .board :is(.board__top, .medals, .quest) { grid-area: auto; }
   /* Two lines of the level, so that the other tones do not move what is under the card. */
   .board__top { min-height: 5.375rem; }
-  .syllabus { grid-area: auto; position: absolute; inset: 6rem var(--pad) var(--pad); }
+  .syllabus { container-type: size; grid-area: auto; position: absolute; inset: 6rem var(--pad) var(--pad); }
   .syllabus li:nth-child(-n + 2) { display: none; }
-  .certificate { padding: 3.375rem 0.75rem 0.625rem; font-size: var(--small); }
-  .certificate__bars { inset: 0.5rem 0.5rem auto; height: 2.375rem; }
-  .certificate input, .certificate__name { min-height: 3.375rem; font-size: 1.7rem; }
+  @container (min-height: 12rem) { .syllabus li:nth-child(-n + 2) { display: flex; } }
+  .certificate { padding: 3rem 0.75rem 0.5rem; font-size: var(--small); }
+  .certificate__bars { inset: 0.5rem 0.5rem auto; height: 2.125rem; }
+  .certificate input, .certificate__name { min-height: 3.125rem; font-size: 1.7rem; }
   .certificate__name.is-long { font-size: 1.25rem; }
   .certificate__foot { gap: 0.375rem; }
-  .screen { max-width: 20.625rem; }
-  .screens__tabs button { padding-inline: 0.8125rem; }
+  /* The button takes the place of the note, and the seal that says «Válido», the one of the first button. */
+  .issue__row { grid-template-rows: auto minmax(4.35rem, auto); }
+  .issue__row > * { align-self: start; }
+  .issue__row :is(.note, .next) { grid-area: 2 / 1; }
+  .verify { min-height: 3.25rem; padding-block: 0.125rem; }
+  .screen { max-width: 25rem; }
+  .screens__tabs button { flex: 1 1 28%; padding-inline: 0.8125rem; }
   .closing .button { width: 100%; }
   .closing .address { margin-left: 0; }
 }
 @media (max-width: 43.75em) {
   .hud__count { display: none; }
 }
+/* A small phone: what does not fit gives up its air first, and then one step of the scale. */
 @media (max-width: 23.6875em) {
   :root { --title: 2rem; }
-  .hero { --words: 25.25rem; }
-  .city { height: 7rem; }
+  .hero h1 { font-size: clamp(1.8rem, 11.2vw, 2.7rem); }
+  .dawn__card { padding: var(--pad); }
+  .dawn__card .actions, .dawn__more { gap: 0.5rem; justify-content: space-between; }
+  .dawn__card .button { flex: 1 1 auto; padding-inline: 0.5rem; }
+  .dawn__more { row-gap: 0; }
+  .result, .verify strong { font-size: var(--small); }
+  .ring { width: 3.25rem; height: 3.25rem; }
+  .board__top { gap: 0.625rem; min-height: 4.125rem; }
+  .board__streak { flex-direction: column; gap: 0; padding: 0; background: none; }
 }
-@media (max-width: 21.1875em) {
-  .board__top { min-height: 7.25rem; }
+/* From 320 to 347 px every row is short. */
+@media (max-width: 21.6875em) {
+  :root { --title: 1.75rem; }
   .hud__flowers { gap: 0.0625rem; }
-  .hud__flowers svg { width: 0.9375rem; height: 0.9375rem; }
+  .hud__flowers svg { width: 1rem; height: 1rem; }
+  .hero .actions { gap: 0.5rem; }
+  .hero .button { padding-inline: 0.5rem; }
+  .hero .button--text { padding-inline: 0.125rem; }
+  .mission { gap: 0.5rem; }
+  .mission svg { width: 1.5rem; height: 1.5rem; }
+  .mission, .option, .board__level, .address { font-size: var(--small); }
+  .pills span, .option, .next__go { padding-inline: 0.5rem; }
+  #equipo .result { margin-left: 2rem; }
+  #pregunta .panel { padding-inline: 0.75rem; }
+  .option { gap: 0.375rem; }
+  .medals { grid-template-columns: 1fr 1fr; text-align: left; }
+  .medals li { grid-template-columns: auto 1fr; align-items: center; justify-items: start; }
+  .medals i { width: 2.25rem; }
+  .swatches > div { margin-inline: calc(var(--side) * -1); }
+  .swatches :is(label:first-child, label:last-child) span { border-radius: 0; }
+  #datos { --lines: 3; }
+  .certificate input, .certificate__name { font-size: var(--subtitle); }
+  .verify__how { display: none; }
+  .address { column-gap: 0.5rem; }
+}
+/* A low one, or with the bars of the browser: the whole scale goes one step down. */
+@media (max-width: 23.6875em) and (max-height: 46em) {
+  :root { --bar: 3.5rem; --title: 1.75rem; --subtitle: 1.375rem; --card: 1.25rem; --lead: 1.125rem; }
+  #equipo { --picture: 2.5rem; }
+  #pregunta { --picture: 6rem; }
+  #marca, #datos { --picture: 5rem; }
+  .hud { min-height: 3.5rem; padding-block: max(0.375rem, env(safe-area-inset-top)) 0.375rem; }
+  .dawn { padding-top: 12.5rem; }
+  .hero__text, .dawn__card { gap: 0.75rem; }
+  .toy .button:not(.button--small), .option, .tones span, .field input, .next { min-height: 3rem; }
+  .player__bar { padding-block: 0.375rem; }
+  .deck__card { padding-block: 0.25rem; font-size: var(--subtitle); }
+  /* The platform shows its name and its cover. */
+  .mock { grid-template-rows: minmax(0, 1fr); }
+  @container (max-height: 10rem) { .mock__course :is(p, .track), .mock__side i:nth-of-type(n + 3) { display: none; } }
+  @container (min-height: 5.5rem) { .mock__course:not(.mock__course--more) { display: grid; } }
+  .certificate { gap: 0.125rem; padding: 2.125rem 0.5rem 0.375rem; }
+  .certificate p { line-height: 1.25; }
+  .certificate .certificate__title { line-height: 1.1; }
+  .certificate__bars { inset: 0.375rem 0.375rem auto; height: 1.5rem; }
+  .certificate input, .certificate__name { min-height: 2.75rem; }
+  .certificate__foot { margin-top: 0.125rem; }
+  .certificate__sign p { min-height: 2.5em; }
+  .signature { width: 5.5rem; margin-bottom: -0.5rem; }
+  .seal, .qr { width: 3.5rem; }
+  .verify { min-height: 3rem; }
+}
+/* The lowest ones: the tree stands beside the title, and so the question is seen whole with its answer. */
+@media (min-width: 20em) and (max-width: 23.6875em) and (max-height: 38em) {
+  :root { --bar: 3.375rem; --title: 1.625rem; --air: 0.5rem; }
+  .hud { min-height: 3.375rem; padding-block: max(0.25rem, env(safe-area-inset-top)) 0.25rem; }
+  .dawn h2 + p { font-size: var(--small); line-height: 1.45; }
+  #equipo .panel { padding-top: 0.25rem; }
+  #equipo legend { margin-bottom: 0.125rem; line-height: 1.15; }
+  .pills { gap: 0.375rem; }
+  #pregunta { --picture: 0rem; }
+  #pregunta h2 { position: relative; z-index: 1; }
+  .tree { width: 40vw; min-height: calc(100% + 1.375rem + 2 * var(--title) + var(--air)); margin-top: calc(-2 * var(--title) - var(--air)); margin-left: auto; }
+  .board { padding-block: 0.625rem; }
+  .tray ul { grid-template-rows: 2.875rem 2.5rem; }
+  #certificado .toy { grid-template-rows: auto auto 1fr; }
+  .issue__row { grid-template-rows: auto auto; align-content: start; }
 }
 /* A small phone with very large text: each lesson still tells its flower. */
 @media (max-width: 18.75em) {

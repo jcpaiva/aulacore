@@ -533,7 +533,8 @@
       // Beside the words, the moon takes no more than the room they leave to it and to its branch.
       const r = narrow ? Math.min(base * 0.2, width * 0.17) : Math.min(span * (low ? 0.19 : 0.25), width * 0.165, (width - words.right) / 3);
       const reach = r * (narrow ? 1.55 : 1.5);
-      sun = { x: narrow ? width * 0.5 : Math.max(width * 0.72, words.right + r * 1.5), y: narrow ? Math.max(base - span * 0.52, 92 + reach) : height - span * 0.52, r, span, reach };
+      const roof = $('.hud').getBoundingClientRect().bottom + 4;
+      sun = { x: narrow ? width * 0.5 : Math.max(width * 0.72, words.right + r * 1.5), y: narrow ? Math.max(base - span * 0.52, roof + reach) : height - span * 0.52, r, span, reach };
       string();
       paint(night, false);
       paint(dawn, true);
