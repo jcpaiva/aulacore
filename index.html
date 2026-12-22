@@ -78,10 +78,13 @@
     <p class="hud__points"><strong data-points>0</strong> puntos</p>
   </div>
   <div class="hud__buttons js-only">
-    <button type="button" class="chip-button" data-sound aria-pressed="false" title="Música de cuatro">
+    <div class="sound">
+    <button type="button" class="chip-button" data-sound aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.500v5h4l5 4.500V5L7 9.500Z"/><path class="when-on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.300a8 8 0 0 1 0 11.400"/><path class="when-off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>
       <span>Sonido</span>
     </button>
+    <button type="button" class="tip" data-tip hidden>Activa el sonido: cada estrella toca el cuatro</button>
+    </div>
     <button type="button" class="chip-button" data-motion aria-pressed="true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-on" d="M8 5v14M16 5v14"/><path class="when-off" d="M8 5l11 7-11 7Z"/></svg>
       <span>Movimiento</span>
@@ -292,10 +295,10 @@
   </div>
   <div class="toy js-only" data-toy="datos">
     <p class="mission"><svg aria-hidden="true"><use href="#star"/></svg><span>Separa lo que Aula Core recibe de lo que nunca pide.</span></p>
-    <div class="deck"><div class="deck__card" tabindex="-1"></div></div>
+    <div class="deck"><div class="deck__card" id="tarjeta" role="status" tabindex="-1"></div></div>
     <div class="deck__buttons">
-      <button type="button" class="button button--ink" data-answer="yes">Lo recibe</button>
-      <button type="button" class="button button--ink" data-answer="no">Nunca lo pide</button>
+      <button type="button" class="button button--ink" data-answer="yes" aria-describedby="tarjeta">Lo recibe</button>
+      <button type="button" class="button button--ink" data-answer="no" aria-describedby="tarjeta">Nunca lo pide</button>
     </div>
     <div class="piles">
       <div class="pile"><p>Lo recibe</p><ul data-pile="yes"></ul></div>
@@ -414,7 +417,7 @@
 
 <div class="toast" hidden>
   <svg aria-hidden="true"><use href="#star"/></svg>
-  <p><strong data-toast-title></strong> <span data-toast-text></span></p>
+  <p aria-hidden="true"><strong data-toast-title></strong> <span data-toast-text></span></p>
   <a href="#equipo" data-toast-next>Siguiente</a>
 </div>
 <p class="visually-hidden" role="status" data-announce></p>

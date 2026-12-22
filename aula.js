@@ -108,7 +108,8 @@
       if (visible && moving) id ||= requestAnimationFrame(step);
       else if (!moving) frame(performance.now() / 1000, true);
     };
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }).observe(element);
+    // Without the margin, a picture that only touches the edge of the screen would go on drawing.
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }, { rootMargin: '-1px' }).observe(element);
     onMotion.push(wake);
     return wake;
   }
@@ -198,7 +199,10 @@
   function setSound(on) {
     soundOn = on;
     $('[data-sound]').setAttribute('aria-pressed', String(on));
-    if (!on) return silence();
+    if (on) hideTip();
+    else return silence();
+    // An iPhone in silent mode mutes a page's music unless it says that it is what the person asked for.
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     if (!audio) {
       audio = new AudioContext();
       const limit = audio.createDynamicsCompressor();
@@ -311,7 +315,7 @@
     const flock = createFlock();
     const pointer = { x: -1, power: 0, target: 0 };
     let width = 0, height = 0, base = 0, ratio = 1, cells = [], born = 0, sun = null, words = null, narrow = false;
-    let next = 1.3, turn = 0;
+    let next = 1.3, turn = 0, detail = 2, late = 0, last = 0;
 
     function paint(target, isDawn) {
       target.width = canvas.width;
@@ -413,7 +417,7 @@
     function resize() {
       const box = canvas.getBoundingClientRect();
       if (!box.width) return;
-      ratio = fit(canvas);
+      ratio = fit(canvas, detail);
       width = box.width;
       height = box.height;
       const rect = text().getBoundingClientRect();
@@ -424,9 +428,10 @@
       // On a phone the picture goes above the words and its ground is their background.
       base = narrow ? words.top - 18 : height;
       const span = narrow ? Math.min(base * 0.8, width * 0.7) : height * 0.94;
-      const r = narrow ? Math.min(base * 0.2, width * 0.17) : Math.min(span * (low ? 0.19 : 0.25), width * 0.165);
+      // Beside the words, the moon takes no more than the room they leave to it and to its arc of stars.
+      const r = narrow ? Math.min(base * 0.2, width * 0.17) : Math.min(span * (low ? 0.19 : 0.25), width * 0.165, (width - words.right) / 3);
       const reach = r * (narrow ? 1.55 : 1.5);
-      sun = { x: width * (narrow ? 0.5 : 0.72), y: narrow ? Math.max(base - span * 0.52, 92 + reach) : height - span * 0.52, r, span, reach };
+      sun = { x: narrow ? width * 0.5 : Math.max(width * 0.72, words.right + r * 1.5), y: narrow ? Math.max(base - span * 0.52, 92 + reach) : height - span * 0.52, r, span, reach };
       paint(night, false);
       paint(dawn, true);
       const cell = clamp(width / 80, 12, 21);
@@ -448,6 +453,13 @@
       if (!width) return;
       if (!born && !still) born = now;
       const seconds = now - born;
+      if (!still) {
+        // A machine that cannot keep up draws fewer pixels.
+        const gap = now - last;
+        last = now;
+        late = gap > 0.034 && gap < 0.3 ? late + 1 : Math.max(0, late - 1);
+        if (late > 45 && detail > 1) { detail = 1; resize(); return; }
+      }
       const level = openness();
       const sweep = still ? 9 : -0.25 + seconds * 0.55;
       context.setTransform(1, 0, 0, 1, 0, 0);
@@ -500,7 +512,11 @@
       const box = canvas.getBoundingClientRect();
       return [(event.clientX - box.left) / width, (event.clientY - box.top) / base];
     };
-    host.addEventListener('pointermove', event => { [pointer.x] = at(event); pointer.target = 1; });
+    host.addEventListener('pointermove', event => {
+      if (!width) return;
+      [pointer.x] = at(event);
+      pointer.target = 1;
+    });
     host.addEventListener('pointerleave', () => { pointer.target = 0; });
     host.addEventListener('pointercancel', () => { pointer.target = 0; });
     host.addEventListener('click', event => {
@@ -557,6 +573,7 @@
     };
     celebrating = requestAnimationFrame(step);
   }
+  addEventListener('resize', () => { if (celebrating) fit(overlay, 1.5); });
   function burst(from, amount) {
     if (!moving) return;
     const box = from.getBoundingClientRect();
@@ -600,6 +617,7 @@
   let toastTimer = 0;
   let toastFrom = 0;
   function announce(title, text) {
+    hideTip();
     const next = STARS.find(item => !lit.has(item.id));
     $('[data-toast-title]').textContent = title;
     $('[data-toast-text]').textContent = text;
@@ -914,18 +932,22 @@
     const toggle = () => { $('.result', toy).textContent = ''; setPlaying(!playing); };
     $('[data-play]', box).addEventListener('click', toggle);
     $('.player__scene', box).addEventListener('click', toggle);
+    const bar = $('.player__bar', box);
     $('[data-leave]', box).addEventListener('click', () => {
       if (now < 1) { $('.result', toy).textContent = 'Primero dale play y deja correr el video un momento.'; return; }
       setPlaying(false);
-      saved = now;
+      // Whoever saw it to the end comes back to its last second, not to the start.
+      saved = Math.min(now, FILM_SECONDS - 1);
       $('[data-saved]', box).textContent = time(saved);
       $('.player__home', box).hidden = false;
+      bar.inert = true;
       $('.result', toy).textContent = `Saliste en ${time(saved)}. Cuando vuelvas, sigue desde ahí.`;
       $('[data-resume]', box).focus({ preventScroll: true });
     });
     $('[data-resume]', box).addEventListener('click', () => {
       now = saved;
       $('.player__home', box).hidden = true;
+      bar.inert = false;
       show();
       setPlaying(true);
       $('[data-play]', box).focus({ preventScroll: true });
@@ -1216,14 +1238,14 @@
     ];
     const stack = $('.deck', toy);
     const card = $('.deck__card', toy);
-    let index = 0, drag = null;
+    let index = 0, drag = null, busy = false;
     const show = () => {
       card.textContent = CARDS[index]?.name ?? 'Listo';
       stack.dataset.left = String(Math.min(2, Math.max(0, CARDS.length - index - 1)));
     };
     function answer(choice, dx = choice === 'yes' ? -1 : 1) {
       const current = CARDS[index];
-      if (!current) return;
+      if (busy || !current) { card.style.transform = ''; return; }
       const right = current.answer === choice;
       $('.result', toy).textContent = current.why;
       if (!right) {
@@ -1233,12 +1255,17 @@
       }
       el('li', { textContent: current.name }, $(`[data-pile="${choice}"]`, toy));
       index++;
+      // A double click must not answer for a card that nobody has read.
+      busy = true;
       const enter = () => {
+        setTimeout(() => { busy = false; }, 300);
         card.style.transform = '';
         show();
         if (moving) card.animate([{ transform: 'translateY(14px) scale(.94)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.34,1.56,.64,1)' });
         if (index === CARDS.length) {
+          const here = toy.contains(document.activeElement);
           for (const button of $$('[data-answer]', toy)) button.disabled = true;
+          if (here) card.focus({ preventScroll: true });
           award('datos', card);
         }
       };
@@ -1300,6 +1327,7 @@
         input.hidden = false;
         target.hidden = true;
         check.hidden = true;
+        $('[data-announce]').textContent = '';
         submit.textContent = 'Emitir mi certificado';
         input.select();
         return;
@@ -1327,9 +1355,24 @@
       setTimeout(() => {
         check.hidden = false;
         burst($('.seal', toy), 70);
+        if (lit.has('certificado')) $('[data-announce]').textContent = `Certificado verificado a nombre de ${name}.`;
         award('certificado', $('.seal', toy));
       }, moving ? 2000 : 0);
     });
+  }
+
+  // ---- The invitation to turn the sound on ----
+
+  const tip = $('[data-tip]');
+  let tipTimer = 0;
+  function hideTip() {
+    clearTimeout(tipTimer);
+    tip.hidden = true;
+  }
+  function inviteToListen() {
+    tipTimer = setTimeout(() => { tip.hidden = false; }, moving ? 1800 : 0);
+    tip.addEventListener('click', () => { setSound(true); $('[data-sound]').focus({ preventScroll: true }); });
+    addEventListener('scroll', () => { if (scrollY > innerHeight * 0.5) hideTip(); }, { passive: true });
   }
 
   // ---- Start ----
@@ -1357,11 +1400,14 @@
   createSky($('.dawn__sky'), { text: () => $('.dawn__card'), openness: () => lit.size / STARS.length });
 
   $('[data-start]').addEventListener('click', event => {
-    if (lit.has('inicio') || !moving) { award('inicio', event.currentTarget); return; }
+    const start = event.currentTarget;
+    // Without movement the link jumps at once, and the notice has to come up after the jump.
+    if (lit.has('inicio') || !moving) { setTimeout(() => award('inicio', start), 120); return; }
     event.preventDefault();
-    award('inicio', event.currentTarget);
+    award('inicio', start);
     const from = scrollY;
-    setTimeout(() => { if (Math.abs(scrollY - from) < 40) $('#equipo').scrollIntoView(); }, 3800);
+    // The address and not scrollIntoView: it also takes the keyboard there.
+    setTimeout(() => { if (Math.abs(scrollY - from) < 40) location.hash = 'equipo'; }, 3800);
   });
   $('[data-restart]').addEventListener('click', () => {
     lit.clear();
@@ -1376,8 +1422,12 @@
 
   const TOYS = { equipo: city, seguir: player, pregunta: question, juego: tones, marca: brand, datos: deck, certificado: certificate };
   for (const toy of $$('[data-toy]')) TOYS[toy.dataset.toy](toy);
+  // Safari forgets that the keyboard is in use when the arrows move between options.
+  addEventListener('keydown', () => root.classList.add('keys'));
+  addEventListener('pointerdown', () => root.classList.remove('keys'));
   edges();
   setMotion(moving);
   refresh();
+  inviteToListen();
   if (lit.size && lit.size < STARS.length) announce(`Sigues con tus ${lit.size} ${lit.size === 1 ? 'estrella' : 'estrellas'}.`, 'Continúa donde te quedaste.');
 })();

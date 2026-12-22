@@ -92,7 +92,7 @@ html:not(.js) .js-only { display: none; }
 .button--sun.button--small { background: var(--araguaney); }
 .button:active { transform: translateY(4px); box-shadow: 0 1px 0 rgb(0 0 0 / 0.4); }
 .button--text:active { box-shadow: none; }
-.button:disabled { opacity: 0.6; }
+.button:disabled { opacity: 0.55; box-shadow: none; cursor: default; transform: none; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
 
 /* ---- Top bar ---- */
@@ -109,6 +109,17 @@ html:not(.js) .js-only { display: none; }
 .hud__stars svg.is-lit { fill: var(--araguaney); stroke: var(--araguaney); }
 .hud__points strong { display: inline-block; min-width: 1.6em; text-align: right; font-variant-numeric: tabular-nums; }
 .hud__buttons { display: flex; gap: 6px; }
+.sound { position: relative; }
+/* Hangs from the sound button and turns it on. */
+.tip {
+  position: absolute; top: calc(100% + 20px); right: 0; width: max-content; max-width: min(15.5rem, 100vw - 92px); padding: 12px 18px; border: 0; border-radius: 18px;
+  background: var(--araguaney); color: var(--ink); font-size: 1.05rem; font-weight: 700; line-height: 1.25; text-align: left; transform-origin: calc(100% - 22px) -10px;
+}
+.tip::before {
+  content: ""; position: absolute; top: -7px; right: 12px; width: 20px; height: 20px; border-radius: 5px 0 0; background: inherit; transform: rotate(45deg);
+}
+.motion .tip { animation: tip-in 0.5s var(--ease-spring) both; }
+.motion .sound:has(.tip:not([hidden])) .chip-button svg { animation: beat 1.8s ease-in-out infinite; }
 .chip-button {
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 13px;
   background: #16306f; color: var(--white); font-size: 1rem; font-weight: 600;
@@ -196,7 +207,7 @@ legend { margin-bottom: 8px; font-weight: 600; }
 .pills input, .tones input, .swatches input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .pills span { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 4px 16px; border: 2px solid #7c87a8; border-radius: 13px; font-weight: 600; }
 .pills input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--white); }
-.pills input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.pills input:focus-visible + span, .keys .pills input:focus + span { outline: 3px solid var(--blue); outline-offset: 2px; }
 .track { height: 12px; border-radius: 6px; background: #d9deec; overflow: hidden; }
 .track i { display: block; height: 100%; border-radius: 6px; background: var(--fill, var(--blue)); width: var(--value, 0%); }
 
@@ -248,7 +259,7 @@ legend { margin-bottom: 8px; font-weight: 600; }
 .tones span::before { content: ""; flex: none; width: 0; height: 0.62em; margin-right: 0; border-radius: 4px; background: var(--araguaney); }
 .tones input:checked + span { color: var(--white); }
 .tones input:checked + span::before { width: 0.17em; margin-right: 0.17em; }
-.tones input:focus-visible + span { outline: 3px solid var(--white); outline-offset: 2px; }
+.tones input:focus-visible + span, .keys .tones input:focus + span { outline: 3px solid var(--white); outline-offset: 2px; }
 .motion .tones span { transition: color 0.2s; }
 .motion .tones span::before { transition: width 0.35s var(--ease-spring), margin 0.35s var(--ease-spring); }
 #juego .result { min-height: 3.1em; }
@@ -296,7 +307,7 @@ legend { margin-bottom: 8px; font-weight: 600; }
 .swatches label:first-child span { border-radius: 14px 0 0 14px; }
 .swatches label:last-child span { border-radius: 0 14px 14px 0; }
 .swatches input:checked + span { height: 100%; border-radius: 14px 14px 0 0; box-shadow: inset 0 0 0 4px var(--white); }
-.swatches input:focus-visible + span { outline: 3px solid currentcolor; outline-offset: 3px; }
+.swatches input:focus-visible + span, .keys .swatches input:focus + span { outline: 3px solid currentcolor; outline-offset: 3px; }
 .motion .swatches span { transition: height 0.35s var(--ease-spring); }
 .swatches .any span { background: linear-gradient(90deg, #e8402a 0 20%, #ffc21a 20% 40%, #2fa36b 40% 60%, #1668c7 60% 80%, #a3307e 80%); }
 .mock { display: grid; grid-template-columns: 62px 1fr; margin-top: 14px; border-radius: 24px 24px 0 0; overflow: hidden; background: #f4f6fb; color: var(--ink); }
@@ -337,9 +348,9 @@ legend { margin-bottom: 8px; font-weight: 600; }
 .deck::after { background: #fae5d1; transform: translateY(10px) scale(0.95); }
 .deck .deck__card { grid-area: 1 / 1; z-index: 1; }
 .deck[data-left="1"]::before, .deck[data-left="0"]::before, .deck[data-left="0"]::after { visibility: hidden; }
-.deck__buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.deck__buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .deck__buttons .button { padding-inline: 8px; }
-.piles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.piles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow-wrap: anywhere; }
 .pile { padding: 16px; border-radius: 22px; border: 3px solid var(--ink); }
 .pile p { font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
 .pile ul { display: grid; gap: 8px; margin-top: 12px; min-height: 34px; }
@@ -514,7 +525,8 @@ legend { margin-bottom: 8px; font-weight: 600; }
 }
 @media (max-width: 620px) {
   .hud { gap: 8px clamp(4px, 2vw, 10px); padding-left: 12px; }
-  .brand span, .hud__points { display: none; }
+  .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hud__points { display: none; }
   .hud__stars svg { width: 19px; height: 19px; }
   .hero h1 { line-height: 0.94; }
   .hero__game { font-size: 1rem; line-height: 1.5; }
@@ -532,6 +544,9 @@ legend { margin-bottom: 8px; font-weight: 600; }
   .player__bar .button { margin-left: auto; }
   .toast { width: calc(100vw - 24px); gap: 10px; padding: 10px 10px 10px 14px; font-size: 1rem; }
   .toast p { flex: 1; }
+}
+@media (max-width: 339px) {
+  .hud__stars svg { width: 16px; height: 16px; }
 }
 @media (max-height: 520px) and (min-width: 621px) {
   .hud { min-height: 54px; padding-block: 4px; }
@@ -556,9 +571,19 @@ legend { margin-bottom: 8px; font-weight: 600; }
 @keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes stamp { from { transform: scale(2.6) rotate(-24deg); opacity: 0; } to { transform: scale(1) rotate(-8deg); opacity: 1; } }
+@keyframes tip-in { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes toast-in { from { transform: translateY(-130%); } to { transform: none; } }
 
+/* In forced colours a background says nothing: the chosen option takes the colours of a selection. */
+@media (forced-colors: active) {
+  :is(.pills, .tones) input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .swatches span { forced-color-adjust: none; }
+  .swatches input:checked + span { outline: 4px solid Highlight; }
+}
+
 @media print {
-  .hud, .hero__sky, .dawn__sky, .overlay, .toast, .toy, .ridge { display: none !important; }
-  body, .hero, .lesson, .benefits, .dawn, .footer { background: none; color: #000; min-height: 0; padding-block: 16px; }
+  .skip, .hud, .hero__sky, .dawn__sky, .arc, .overlay, .comet, .toast, .toy, .ridge, .role__ridge, .js-only { display: none !important; }
+  body, .hero, .lesson, .lesson.field-brand, .benefits, .dawn, .dawn__card, .footer { background: none; color: #000; min-height: 0; padding-block: 16px; }
+  .button { border-color: currentcolor; box-shadow: none; background: none; color: #000; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
