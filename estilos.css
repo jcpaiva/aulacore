@@ -294,7 +294,7 @@ legend { margin-bottom: 0.375rem; }
 .resume__cover i:nth-child(2), .resume__cover i:nth-child(6) { height: 56%; }
 .resume__cover i:nth-child(3), .resume__cover i:nth-child(5) { height: 78%; background: var(--araguaney); }
 .resume__cover i:nth-child(4) { height: 100%; }
-.resume__name { font-weight: 700; line-height: 1.25; }
+.resume__name { font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .resume__at { margin: 0.125rem 0 0.625rem; font-size: var(--small); }
 
 /* The tree that blooms with the answer. */
@@ -382,7 +382,7 @@ legend { margin-bottom: 0.375rem; }
 .swatches input:focus-visible + span, .keys .swatches input:focus + span { outline: 0.1875rem solid currentcolor; outline-offset: 0.1875rem; }
 .swatches .any span { background: linear-gradient(90deg, #e8402a 0 20%, #ffc21a 20% 40%, #2fa36b 40% 60%, #1668c7 60% 80%, #a3307e 80%); }
 .mock { display: grid; grid-template-columns: 3.5rem 1fr; border-radius: var(--round); overflow: hidden; background: #f4f6fb; color: var(--ink); }
-.mock__side { display: grid; align-content: start; justify-items: center; gap: 1.125rem; padding: 1rem 0; background: color-mix(in srgb, var(--brand) 86%, #000); color: var(--on-brand); transition: background-color 0.5s; }
+.mock__side { display: grid; align-content: start; justify-items: center; gap: 1.125rem; padding: 1rem 0; background: var(--brand); background: color-mix(in srgb, var(--brand) 86%, #000); color: var(--on-brand); transition: background-color 0.5s; }
 .mock__side i { width: 1.5rem; height: 0.5rem; border-radius: 0.25rem; background: currentcolor; opacity: 0.6; }
 .mock__logo { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 0.75rem; background: var(--on-brand); color: var(--brand-text); font-size: var(--card); font-weight: 800; }
 .mock__main { display: grid; align-content: start; gap: 1rem; min-width: 0; padding: var(--pad); }
@@ -543,7 +543,7 @@ legend { margin-bottom: 0.375rem; }
   .issue__row .next { grid-column: 1 / -1; }
 }
 
-@media (min-width: 58.75em), (min-width: 46.25em) and (max-height: 32.5em) {
+@media (min-width: 58.75em) and (min-height: 32.5625em) and (max-height: 53.6875em), (min-width: 72.5em) and (min-height: 32.5625em) {
   .lesson { column-gap: clamp(2.25rem, 4.6vw, 4.5rem); min-height: var(--screen); }
   .footer__motion { display: none; }
 
@@ -643,14 +643,11 @@ legend { margin-bottom: 0.375rem; }
   .roles { grid-template-columns: repeat(4, 1fr); }
 }
 /* The question is seen whole: words, question and tree, side by side. */
-@media (min-width: 72.5em) {
+@media (min-width: 72.5em) and (min-height: 32.5625em) {
   #pregunta { --lines: 3; grid-template: auto 1fr / 1fr 1.05fr 1fr; column-gap: 2.5rem; }
   #pregunta .lesson__text { display: grid; grid-area: 2 / 1; margin: 0; }
   #pregunta .toy > .panel { grid-area: 1 / 2 / span 2; align-self: start; }
   .tree { width: calc(var(--side) + (100vw - 2 * var(--side) - 5rem) * 0.328 + 1.25rem); }
-}
-@media (min-width: 46.25em) and (max-width: 72.4375em) {
-  .tree { width: 50%; }
 }
 /* Where there is little width, the flowers of the header already tell the count. */
 @media (max-width: 72.4375em) {
@@ -658,7 +655,7 @@ legend { margin-bottom: 0.375rem; }
 }
 
 /* A high screen gives its room to what is there to be touched. */
-@media (min-width: 58.75em) and (min-height: 53.75em) {
+@media (min-width: 72.5em) and (min-height: 53.75em) {
   .player__scene { height: min(100svh - 20.625rem, 41.25rem); }
   .certificate { height: min(100svh - 16.875rem, 45rem); }
   .deck__card, .deck::before, .deck::after { height: 14.75rem; }
@@ -687,7 +684,7 @@ legend { margin-bottom: 0.375rem; }
   .roles h3 { min-height: 2.1em; }
 }
 /* The pieces that can give way do it, so that no lesson is taller than the window: 52.75rem on a monitor, 46.4rem on a laptop. */
-@media (min-width: 72.5em) {
+@media (min-width: 72.5em) and (min-height: 32.5625em) {
   #marca .mock { grid-template-columns: 5.25rem 1fr 28rem; }
   .mock__aside { grid-template-columns: 1fr 1fr; align-content: stretch; }
   .mail { align-content: start; }
@@ -703,20 +700,22 @@ legend { margin-bottom: 0.375rem; }
   #pregunta .options { grid-template-columns: 1fr; }
 }
 /* A laptop shows the same composition a little smaller, as wide as before. */
-@media (min-width: 72.5em) and (max-height: 52.75em) {
+@media (min-width: 72.5em) and (min-height: 32.5625em) and (max-height: 52.75em) {
   :root { --wide: max(77.5rem, 1240px); font-size: clamp(87.5%, 100svh / 46.4, 100%); }
   .lesson { row-gap: 1rem; padding-top: calc(var(--bar) + 1rem); }
   .city { height: clamp(18.75rem, min(36vw, 100svh - 15rem), 35rem); }
   #marca .mock__main .mock__button { display: none; }
 }
 
-@media (max-width: 46.1875em), (max-width: 58.6875em) and (min-height: 32.5625em) {
+@media (max-width: 38.75em), (max-width: 58.6875em) and (min-height: 32.5625em) {
   .hero, .dawn { align-items: start; min-height: 100svh; padding-bottom: 2.75rem; }
   /* The picture first, and its ground is the background of the words. */
   .hero { --words: 26.5rem; padding-top: clamp(9.375rem, 100svh - var(--words), 43.75rem); }
   .dawn { padding-top: clamp(15.625rem, 100svh - 25rem, 47.5rem); }
   .hero__text { gap: 0.875rem; }
   .dawn__card { max-width: 36rem; }
+}
+@media (max-width: 38.75em), (max-width: 58.6875em) and (min-height: 32.5625em), (max-width: 72.4375em) and (min-height: 53.75em) {
   .lesson, .screens, .benefits { padding-top: calc(var(--bar) + 0.875rem); }
   .lesson { gap: 1rem; }
   .lesson > .lesson__text { order: 2; margin-top: 0.5rem; }
@@ -834,7 +833,7 @@ legend { margin-bottom: 0.375rem; }
   .certificate { padding: 3rem 0.75rem 0.5rem; font-size: var(--small); }
   .certificate__bars { inset: 0.5rem 0.5rem auto; height: 2.125rem; }
   .certificate input, .certificate__name { min-height: 3.125rem; font-size: 1.7rem; }
-  .certificate__name.is-long { font-size: 1.25rem; }
+  .certificate__name.is-long { font-size: 1.25rem; line-height: 1.1; }
   .certificate__foot { gap: 0.375rem; }
   /* The button takes the place of the note, and the seal that says «Válido», the one of the first button. */
   .issue__row { grid-template-rows: auto minmax(4.35rem, auto); }
@@ -849,37 +848,46 @@ legend { margin-bottom: 0.375rem; }
 @media (max-width: 43.75em) {
   .hud__count { display: none; }
 }
+/* The menu of the platform never makes it higher than its place. Without container queries (an iPhone that stayed on iOS 15) it shows its name and its cover. */
+@media (max-width: 38.75em) {
+  .mock { grid-template-rows: minmax(0, 1fr); }
+  @supports not (container-type: size) {
+    .mock__button, .mock__course :is(p, .track), .mock__side i:nth-of-type(n + 3) { display: none; }
+  }
+}
 /* A small phone: what does not fit gives up its air first, and then one step of the scale. */
 @media (max-width: 23.6875em) {
   :root { --title: 2rem; }
   .hero h1 { font-size: clamp(1.8rem, 11.2vw, 2.7rem); }
   .dawn__card { padding: var(--pad); }
-  .dawn__card .actions, .dawn__more { gap: 0.5rem; justify-content: space-between; }
-  .dawn__card .button { flex: 1 1 auto; padding-inline: 0.5rem; }
-  .dawn__more { row-gap: 0; }
+  .dawn__card .actions { gap: 0.5rem; width: 100%; }
+  .dawn__card .button { padding-inline: 0.5rem; }
+  .dawn__card .button--sun { flex: 1; }
+  .dawn__more { column-gap: 0.5rem; }
   .result, .verify strong { font-size: var(--small); }
+  .next__go { padding-inline: 0.5rem; }
   .ring { width: 3.25rem; height: 3.25rem; }
   .board__top { gap: 0.625rem; min-height: 4.125rem; }
   .board__streak { flex-direction: column; gap: 0; padding: 0; background: none; }
+  .syllabus, .mock__course p, .certificate p { text-wrap: balance; }
+  #equipo { --lines: 4; }
 }
 /* From 320 to 347 px every row is short. */
 @media (max-width: 21.6875em) {
   :root { --title: 1.75rem; }
   .hud__flowers { gap: 0.0625rem; }
   .hud__flowers svg { width: 1rem; height: 1rem; }
-  .hero .actions { gap: 0.5rem; }
+  .hero .actions { gap: 0.5rem; width: 100%; }
   .hero .button { padding-inline: 0.5rem; }
+  .hero .button--sun { flex: 1; }
   .hero .button--text { padding-inline: 0.125rem; }
   .mission { gap: 0.5rem; }
   .mission svg { width: 1.5rem; height: 1.5rem; }
   .mission, .option, .board__level, .address { font-size: var(--small); }
-  .pills span, .option, .next__go { padding-inline: 0.5rem; }
+  .pills span, .option { padding-inline: 0.5rem; }
   #equipo .result { margin-left: 2rem; }
   #pregunta .panel { padding-inline: 0.75rem; }
   .option { gap: 0.375rem; }
-  .medals { grid-template-columns: 1fr 1fr; text-align: left; }
-  .medals li { grid-template-columns: auto 1fr; align-items: center; justify-items: start; }
-  .medals i { width: 2.25rem; }
   .swatches > div { margin-inline: calc(var(--side) * -1); }
   .swatches :is(label:first-child, label:last-child) span { border-radius: 0; }
   #datos { --lines: 3; }
@@ -887,8 +895,14 @@ legend { margin-bottom: 0.375rem; }
   .verify__how { display: none; }
   .address { column-gap: 0.5rem; }
 }
+/* Each medal stands beside its name while both fit in half a card: not with very large text. */
+@media (min-width: 18.8125em) and (max-width: 21.6875em) {
+  .medals { grid-template-columns: 1fr 1fr; text-align: left; }
+  .medals li { grid-template-columns: auto 1fr; align-items: center; justify-items: start; }
+  .medals i { width: clamp(2.25rem, 6svh, 3rem); }
+}
 /* A low one, or with the bars of the browser: the whole scale goes one step down. */
-@media (max-width: 23.6875em) and (max-height: 46em) {
+@media (max-width: 23.6875em) and (max-height: 46em), (max-width: 38.75em) and (min-height: 32.5625em) and (max-height: 41.1875em) {
   :root { --bar: 3.5rem; --title: 1.75rem; --subtitle: 1.375rem; --card: 1.25rem; --lead: 1.125rem; }
   #equipo { --picture: 2.5rem; }
   #pregunta { --picture: 6rem; }
@@ -898,12 +912,12 @@ legend { margin-bottom: 0.375rem; }
   .hero__text, .dawn__card { gap: 0.75rem; }
   .toy .button:not(.button--small), .option, .tones span, .field input, .next { min-height: 3rem; }
   .player__bar { padding-block: 0.375rem; }
+  .board { padding-block: 0.75rem; }
   .deck__card { padding-block: 0.25rem; font-size: var(--subtitle); }
   /* The platform shows its name and its cover. */
-  .mock { grid-template-rows: minmax(0, 1fr); }
   @container (max-height: 10rem) { .mock__course :is(p, .track), .mock__side i:nth-of-type(n + 3) { display: none; } }
   @container (min-height: 5.5rem) { .mock__course:not(.mock__course--more) { display: grid; } }
-  .certificate { gap: 0.125rem; padding: 2.125rem 0.5rem 0.375rem; }
+  .certificate { gap: 0.125rem; align-content: space-evenly; padding: 2.125rem 0.5rem 0.375rem; }
   .certificate p { line-height: 1.25; }
   .certificate .certificate__title { line-height: 1.1; }
   .certificate__bars { inset: 0.375rem 0.375rem auto; height: 1.5rem; }
@@ -911,20 +925,25 @@ legend { margin-bottom: 0.375rem; }
   .certificate__foot { margin-top: 0.125rem; }
   .certificate__sign p { min-height: 2.5em; }
   .signature { width: 5.5rem; margin-bottom: -0.5rem; }
-  .seal, .qr { width: 3.5rem; }
+  .seal, .qr { width: clamp(3.5rem, 100svh - 37rem, 4.5rem); }
   .verify { min-height: 3rem; }
 }
 /* The lowest ones: the tree stands beside the title, and so the question is seen whole with its answer. */
 @media (min-width: 20em) and (max-width: 23.6875em) and (max-height: 38em) {
   :root { --bar: 3.375rem; --title: 1.625rem; --air: 0.5rem; }
   .hud { min-height: 3.375rem; padding-block: max(0.25rem, env(safe-area-inset-top)) 0.25rem; }
+  .hero { padding-top: 7.5rem; }
+  .dawn { padding-top: 11rem; }
+  .dawn__card { gap: 0.5rem; }
+  .dawn__more { margin-top: -0.5rem; }
   .dawn h2 + p { font-size: var(--small); line-height: 1.45; }
+  #equipo { --lines: 3; --picture: 1.25rem; }
   #equipo .panel { padding-top: 0.25rem; }
   #equipo legend { margin-bottom: 0.125rem; line-height: 1.15; }
   .pills { gap: 0.375rem; }
   #pregunta { --picture: 0rem; }
   #pregunta h2 { position: relative; z-index: 1; }
-  .tree { width: 40vw; min-height: calc(100% + 1.375rem + 2 * var(--title) + var(--air)); margin-top: calc(-2 * var(--title) - var(--air)); margin-left: auto; }
+  .tree { width: calc(100vw - 12.75rem); min-height: calc(100% + 1.375rem + 2 * var(--title) + var(--air)); margin-top: calc(-2 * var(--title) - var(--air)); margin-left: auto; }
   .board { padding-block: 0.625rem; }
   .tray ul { grid-template-rows: 2.875rem 2.5rem; }
   #certificado .toy { grid-template-rows: auto auto 1fr; }
@@ -933,53 +952,382 @@ legend { margin-bottom: 0.375rem; }
 /* A small phone with very large text: each lesson still tells its flower. */
 @media (max-width: 18.75em) {
   .hud__flowers { display: none; }
+  .options, .tones { grid-template-columns: 1fr; }
+  .medals { grid-template-columns: 1fr 1fr; }
+  .player__bar, .board__top, .verify > span { flex-wrap: wrap; }
+  .syllabus { top: 7.75rem; }
+  .tray ul { grid-template-rows: 3.75rem 3.75rem; }
+  .verify { padding-block: 0.5rem; }
+  .certificate__foot { grid-template-columns: 1fr 1fr; justify-items: center; }
+  .certificate__sign { grid-column: 1 / -1; }
+  .certificate__foot .qr { margin-inline: auto; }
 }
-@media (max-height: 32.5em) and (min-width: 38.8125em) {
-  :root { --bar: 3.375rem; --title: 1.875rem; --subtitle: 1.5rem; --card: 1.25rem; --lead: 1.125rem; }
-  body { font-size: 1rem; }
-  .hud { top: 0; width: 100%; min-height: 3.375rem; margin-top: 0; padding: 0.25rem max(1.25rem, env(safe-area-inset-right)) 0.25rem max(1.25rem, env(safe-area-inset-left)); border-radius: 0 0 var(--round) var(--round); }
-  #juego .board { order: 2; }
-  #juego .after { order: 1; }
-  .lesson, .screens, .benefits { padding-top: calc(var(--bar) + 0.75rem); }
-  .hero, .dawn { align-items: center; min-height: max(100svh, 21.875rem); padding-block: 4.625rem 1.125rem; }
-  .hero__text { max-width: 56%; gap: 0.5625rem; }
-  .hero h1 { font-size: 2.1rem; }
-  .hero .actions { margin-top: 0; }
-  .hero__game { font-size: var(--small); line-height: 1.4; }
-  .hero .lead { font-size: 1.125rem; }
-  .dawn__card { max-width: 56%; gap: 0.625rem; padding: 1.125rem 1.375rem; }
-  .player__scene { height: 48svh; }
-  .button, .field input, .tones span, .option { min-height: 2.75rem; }
-  .button { padding-inline: 1.125rem; }
-  .lesson { column-gap: 2rem; row-gap: 0.75rem; }
-  .panel, .board, .assign { gap: 0.625rem; }
-  .city { height: 12.5rem; }
-  .pills span { padding-inline: 0.625rem; }
-  #pregunta { grid-template: auto 1fr auto auto / 1fr 1fr; }
-  #pregunta .toy > .panel { grid-area: 1 / 1 / span 2; align-self: start; }
-  #pregunta.lesson > h2 { grid-area: 1 / 2; }
-  #pregunta .lesson__text > :is(p, .facts) { grid-column: 1 / -1; grid-row: auto; }
-  .tree { top: 8.75rem; height: calc(100svh - 9.375rem); }
-  .tones span { min-height: 2.5rem; font-size: 1.625rem; }
-  #juego { row-gap: 0.5rem; }
-  .ring { width: 4.5rem; height: 4.5rem; }
-  #juego .board { gap: 0.75rem; }
-  .medals i { width: 3rem; }
-  #marca .mock { grid-template-columns: 3.5rem 1fr; }
-  .mock__aside { display: none; }
-  .deck__card, .deck::before, .deck::after { height: 7.5rem; }
-  #datos .toy > .deck { height: 9.375rem; }
-  .certificate { height: auto; padding: 3rem 0.875rem 0.625rem; }
-  .certificate__bars { inset: 0.5rem 0.5rem auto; height: 2rem; }
-  .certificate input, .certificate__name { min-height: 3rem; font-size: 1.6rem; }
-  .certificate__name.is-long { font-size: 1.25rem; }
-  .screens { grid-template-columns: 3fr 8fr; }
+/* A tablet held upright. The answer and the button that follows share one line, and so does the room kept for them. */
+@media (min-width: 38.8125em) and (max-width: 58.6875em) and (min-height: 32.5625em), (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 53.75em) {
+  .lesson p, .facts, .screens__lead { max-width: 36rem; }
+  .mission, legend { text-wrap: balance; }
+  .after { grid-template-columns: 1fr auto; align-items: center; gap: 0.625rem 1.25rem; }
+  .result { align-self: start; }
+
+  /* The next title stays under the window instead of showing cut, and what there is to see takes that height. */
+  :where(.js) .lesson { min-height: min(100svh - 5.5rem, 68.5rem); }
+  #equipo { grid-template-rows: auto auto 1fr; }
+  .city { height: clamp(8.25rem, 100svh - 56rem, 20rem); }
+  .player__scene { height: min(72vw, max(38svh, 100svh - 43.75rem)); }
+  .board { align-content: space-between; min-height: calc(100svh - 48rem); }
+  .mock__cover { height: clamp(6.875rem, 100svh - 55.5rem, 17rem); }
+  .deck { height: clamp(8.875rem, 100svh - 60.5rem, 12rem); }
+  .deck__card, .deck::before, .deck::after { height: calc(100% - 1.875rem); }
+  .certificate { min-height: calc(100svh - 43rem); }
+
+  /* The tree stands on the panel, beside the words. Its height goes to the row of the paragraph, not to the title. */
+  #pregunta { grid-template: minmax(calc(var(--title) * 2), auto) auto auto 1fr / 1fr 1fr; }
+  #pregunta :is(.lesson__text, .toy) { display: contents; }
+  #pregunta .lesson__text > p { grid-area: 2 / 1; margin-block: 1rem; text-wrap: balance; }
+  .tree { grid-area: 1 / 2 / 3; width: 100%; height: clamp(10.625rem, 100svh - 49.5rem, 22.5rem); margin-inline: 0; }
+  #pregunta .panel { grid-area: 3 / 1 / auto / -1; }
+  #pregunta .facts { grid-area: 4 / 1 / auto / -1; margin-top: 1.5rem; }
+
+  /* What the tone says goes over the board, beside the button that follows. */
+  #juego .toy { grid-template-columns: 1fr auto; column-gap: 1.25rem; }
+  .switch { display: contents; }
+  #juego :is(.mission, .tones, .board) { grid-column: 1 / -1; }
+  #juego .after { grid-area: 3 / 2; grid-template-columns: 1fr; }
+  .board { grid-row: 4; }
+  .board p { max-width: none; }
+
+  /* The window of the visitor is in view: the strip that repeats it on a phone is not needed. */
+  .paint { grid-template-columns: 5fr 7fr; column-gap: 1.25rem; }
+  .paint > :is(.mission, .after) { grid-column: 1 / -1; }
+  .paint__preview { display: none; }
+  .swatches > div { height: 3.25rem; }
+  .mock__main { grid-template-columns: 1fr 1fr; gap: 1rem 1.5rem; }
+  .mock__name { grid-column: 1 / -1; }
+  .mock__course--more { display: grid; }
+
+  .issue__row { display: flex; gap: 1.25rem; min-height: 4.375rem; }
+  .issue__row .button { flex: none; }
+  .issue__row .verify { flex: 1; }
+  .issue__row .next:not(.is-done .next) { display: none; }
+
+  /* Its width does not wait for the picture to arrive. */
+  .screen { width: 100%; }
+}
+/* On a big one everything is larger, and the facts are side by side. */
+@media (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 53.75em) {
+  :root { font-size: clamp(100%, min(100vw / 54, 100svh / 72), 120%); }
+  .hero, .dawn { min-height: min(100svh, 80rem); }
+  .hero h1 { font-size: clamp(2.7rem, 6vw, 4.5rem); }
+  /* The moon takes what the words leave. */
+  .hero__text { max-width: 30rem; }
+  .lesson .facts { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 2rem; max-width: none; }
+}
+
+/* A tablet or a phone on its side. The pieces of an activity are placed one by one on the grid of its section. */
+@media (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 32.5625em) and (max-height: 53.6875em), (max-height: 32.5em) and (min-width: 38.8125em) {
+  .mission { text-wrap: balance; }
+
+  #equipo { --lines: 3; isolation: isolate; }
+  :is(#equipo, #pregunta) .panel { display: contents; color: var(--white); --focus: var(--white); --hint: #d5eadf; }
+  #equipo .assign, #pregunta .question { align-self: start; padding: var(--pad); border-radius: var(--round); background: var(--white); color: var(--ink); --focus: var(--ink); }
+  #equipo .assign { z-index: 1; grid-area: 1 / 2 / 4; }
+  #equipo .result:empty::before { content: none; }
+  /* Two and two. */
+  .pills label { flex: 1 0 auto; min-width: 30%; }
+  [data-departments] label { min-width: 34%; }
+  .pills span { padding-inline: 0.375rem; }
+
+  #pregunta { --lines: 3; }
+  /* Out of the edge of its group, or the card would start at the middle of its first line. */
+  .question legend { float: left; width: 100%; text-wrap: balance; }
+  .options { clear: both; }
+
+  #marca { --lines: 2; }
+  #marca .paint { display: contents; }
+}
+
+/* A tablet on its side. The composition of a computer, in less room. */
+@media (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 32.5625em) and (max-height: 53.6875em) {
+  :root {
+    --title: clamp(2.25rem, min(4vw, 7svh), 3rem); --stage: calc(100svh - var(--bar) - 2.5rem);
+    font-size: clamp(100%, min(100vw / 64, 100svh / 43), 114%);
+  }
+  .hero h1 { font-size: clamp(2.7rem, min(6vw, 12svh), 4.5rem); }
+  .lesson p { max-width: 36rem; }
+
+  /* The answer takes the place of the explanation, which goes down with the facts, under the window. */
+  :is(#equipo, #pregunta, #marca):has(.toy.is-done, .after .result:not(:empty)) .lesson__text > p { grid-area: 5 / 1 / auto / -1; margin-top: 1rem; }
+
+  #equipo { grid-template: auto auto 1fr auto auto auto / 6fr 5fr; }
+  .js #equipo::before { content: ""; grid-area: 1 / 1 / 4; min-height: calc(var(--stage) + 1rem); }
+  #equipo::after { content: ""; grid-area: 5 / 1 / 7 / -1; z-index: -1; margin-inline: calc(var(--side) * -1); background: var(--night-ink); }
+  #equipo h2 { margin-bottom: 1rem; }
+  #equipo .mission { z-index: 1; grid-area: 2 / 1; margin-bottom: 1rem; }
+  #equipo :is(.lesson__text > p, .after) { grid-area: 3 / 1; align-self: start; }
+  .city { height: calc(100svh - 24.5rem); }
+  #equipo .facts { grid-row: 6; }
+
+  #pregunta { grid-template: auto auto auto 1fr auto auto / 5fr 6fr; row-gap: clamp(1rem, 25svh - 10rem, 1.75rem); }
+  .option { min-height: clamp(3.25rem, 100svh - 43.75rem, 4.25rem); }
+  .js #pregunta::before { content: ""; grid-area: 1 / 1 / 5; min-height: var(--stage); }
+  #pregunta .mission { grid-area: 2 / 1; }
+  #pregunta .question { grid-area: 3 / 1; }
+  #pregunta .after { grid-area: 4 / 1; }
+  /* Until there is an answer, it stands where the button that follows is going to be. */
+  #pregunta .lesson__text > p { grid-area: 4 / 1; margin-top: calc(var(--lines) * 1.55em + 0.625rem); }
+  #pregunta .lesson__text > .facts { grid-area: 6 / 1 / auto / -1; grid-template-columns: repeat(3, 1fr); gap: 2rem; max-width: none; }
+  .tree { height: calc(100svh - var(--bar) - 1rem); }
+
+  /* The button that follows is under what the tone says, beside the tones. */
+  #juego { --tones: clamp(9.75rem, 16vw, 11rem); }
+  .switch { grid-template-columns: var(--tones) 1fr; gap: 1.25rem; align-items: start; }
+  .switch .result { padding-top: 0.625rem; }
+  #juego :is(.switch, .after) { grid-row: 4; }
+  #juego .after { align-self: end; margin-left: calc(var(--tones) + 1.25rem); }
+
+  #marca { grid-template: auto auto auto auto auto auto / 5fr 7fr; row-gap: 1rem; }
+  #marca .mission { grid-area: 2 / 1; }
+  #marca :is(.lesson__text > p, .after) { grid-area: 1 / 2 / 3; align-self: center; }
+  #marca .after { grid-template-columns: 1fr; }
+  #marca .field { grid-area: 3 / 1; }
+  #marca .swatches { grid-area: 3 / 2; }
+  /* The course, the mail and the certificate, side by side. */
+  #marca .mock { grid-area: 4 / 1 / auto / -1; grid-template-columns: 4.5rem 4fr 6fr; height: calc(var(--stage) - 16.25rem); }
+  #marca .facts { grid-area: 6 / 1 / auto / -1; }
+  .mock__main { grid-template: auto minmax(0, 1fr) / 1fr; align-content: stretch; }
+  .mock__course { grid-template-rows: minmax(0, 1fr) auto auto auto; align-content: stretch; }
+  .mock__cover { height: 100%; }
+  .mock__course--more { display: none; }
+  .mock__aside { grid-template-columns: 1fr 1fr; align-content: stretch; }
+  .mail, .diploma { align-content: space-between; }
+
+  #datos { --lines: 2; grid-template-columns: 5fr 4fr; }
+  #datos h2 { grid-column: 1; }
+  #datos .lead { grid-column: 2; }
+  #datos .facts { margin-top: 0.75rem; }
+
+  .certificate { height: clamp(24.5rem, 100svh - 16.25rem, 35rem); }
+  .issue__row .button { white-space: nowrap; }
+  .verify { padding-block: 0; }
+  .verify .link { min-height: 2.75rem; }
+  .verify__how { display: none; }
+
+  .screens { min-height: calc(100svh - 5.5rem); }
+}
+
+/* With less height, as in an open folding phone on its side or in a laptop with the page enlarged, each activity still fits in the window. */
+@media (min-width: 38.8125em) and (max-width: 72.4375em) and (min-height: 32.5625em) and (max-height: 42.4375em) {
+  :root { --pad: 0.875rem; }
+  .certificate { min-height: calc(100svh - 18.5rem); padding: 2.5rem 0.75rem 0.375rem; }
+  .certificate__bars { inset: 0.5rem 0.5rem auto; height: 1.75rem; }
+  .certificate p { line-height: 1.25; }
+  .certificate input, .certificate__name { min-height: 2.75rem; font-size: var(--subtitle); }
+  .certificate__name.is-long { font-size: var(--card); }
+  .certificate__foot { margin-top: 0; }
+  .seal, .qr { width: 3.5rem; }
+  .signature { width: 5.5rem; }
+}
+@media (min-width: 38.8125em) and (max-width: 58.6875em) and (min-height: 32.5625em) and (max-height: 42.4375em) {
+  .city { height: max(4rem, 100svh - 38rem); }
+  #pregunta .lesson__text > p { margin-block: 0.5rem; }
+  #datos .toy { grid-template-columns: 1fr 1.15fr 1fr; }
+  #datos .toy > .deck { grid-area: 2 / 2; }
+  .tray { grid-row: 2; }
+  .tray:nth-of-type(3) { grid-column: 3; }
+}
+@media (min-width: 50em) and (max-width: 58.6875em) and (min-height: 32.5625em) and (max-height: 42.4375em) {
+  :is(#equipo, #pregunta, #datos) { --lines: 2; }
+  .city { height: max(4rem, 100svh - 34rem); }
+}
+@media (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 32.5625em) and (max-height: 42.4375em) {
+  :root { --title: 2rem; --stage: calc(100svh - var(--bar) - 1.875rem); }
+  .lesson, .screens { padding-top: calc(var(--bar) + 0.875rem); }
+  .next, .next .button { min-height: 2.75rem; }
+
+  .player__scene { height: calc(100svh - 18.5rem); }
+
+  #pregunta { --lines: 2; grid-template-columns: 1fr 1fr; row-gap: clamp(0.625rem, 20svh - 6rem, 1.5rem); }
+  .question legend { font-size: var(--lead); }
+  .option { min-height: clamp(2.75rem, 22svh - 4.5rem, 3.25rem); }
+
+  #marca { row-gap: 0.625rem; }
+  #marca .mock { height: max(12.75rem, 100svh - 20.25rem); }
+  .mock__course .mock__button { display: none; }
+
+  #datos, #datos .toy { row-gap: 0.75rem; }
+  #datos .toy > .deck { height: 11.875rem; }
+  .deck__card, .deck::before, .deck::after { height: 9.5rem; }
+  #datos .lesson__text { margin-top: 0; }
+
+  #certificado { grid-template-columns: 8fr 5fr; }
+  .certificate { height: max(17.75rem, 100svh - 15rem); }
+
+  .screens { row-gap: 0.75rem; }
   .screens__tabs button { min-height: 2.75rem; }
 }
 
-/* Beside the button there is room for one word. */
-@media (max-height: 32.5em) and (min-width: 46.25em) {
-  .verify__how { display: none; }
+/*
+ * A phone on its side. Each lesson fills the window: the words in one column and what is there to be
+ * touched in the other. The answer takes the place of the explanation, which goes down with the facts.
+ * Everything is measured for the lowest of these phones, and a higher one shows the same, larger.
+ */
+@media (max-height: 32.5em) and (min-width: 38.8125em) {
+  :root {
+    --bar: 3.375rem; --title: 1.625rem; --subtitle: 1.5rem; --card: 1.25rem; --lead: 1.125rem; --pad: 0.75rem;
+    --edge: max(clamp(1.25rem, 5vw - 1rem, 4.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    --stage: calc(100svh - var(--bar) - 1.625rem);
+    font-size: clamp(100%, min(100svh / 20.7, 100vw / 41.7), 125%);
+  }
+  body { font-size: 1rem; line-height: 1.4; }
+  .hud { top: 0; width: 100%; min-height: 3.375rem; margin-top: 0; padding: 0.25rem max(1.25rem, env(safe-area-inset-right)) 0.25rem max(1.25rem, env(safe-area-inset-left)); border-radius: 0 0 var(--round) var(--round); }
+  .button, .field input, .tones span, .option { min-height: 2.75rem; }
+  .button { padding-inline: 1.125rem; }
+
+  .hero, .dawn { min-height: 100svh; padding-block: calc(var(--bar) + 0.5rem) 0.5rem; }
+  /* The city goes on under the window, so that its roofs stay below the words. */
+  .hero { min-height: calc(100svh + 1.5rem); padding-bottom: 2rem; }
+  .hero__text { max-width: 60%; gap: 0.5rem; }
+  .hero h1 { font-size: 2rem; }
+  /* Its right side is where the branch ends. */
+  .hero .lead { max-width: 20.5rem; line-height: 1.3; }
+  .hero .actions { margin-top: 0; }
+  .hero .button--text { padding-inline: 1.125rem; background: var(--night-ink); }
+  .dawn__card { max-width: 62%; gap: 0.375rem; padding: 0.625rem 0.875rem; }
+  .dawn__card h2 { font-size: var(--subtitle); }
+
+  .lesson, .screens, .benefits { padding-top: calc(var(--bar) + 0.625rem); }
+  .lesson { grid-template: auto auto 1fr auto auto auto / 1fr 1fr; gap: 0.5rem 1.5rem; }
+  .js .lesson::before { content: ""; grid-area: 1 / 1 / 4 / 2; min-height: var(--stage); }
+  .lesson :is(.lesson__text, .toy) { display: contents; }
+  .lesson > h2 { grid-area: 1 / 1; }
+  .lesson .mission { grid-area: 2 / 1; }
+  .lesson :is(.lesson__text > p, .lead, .after) { grid-area: 3 / 1; align-self: start; }
+  .lesson:has(.toy.is-done, .after .result:not(:empty)) :is(.lesson__text > p, .lead), .lesson:is(#pregunta, #certificado) .lesson__text > p { grid-area: 4 / 1 / auto / -1; margin-top: 0.5rem; }
+  :is(.lesson p, .screens__lead) { max-width: 34rem; }
+  .lesson .facts { grid-area: 6 / 1 / auto / -1; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.875rem 1.5rem; max-width: none; }
+  .after { gap: 0.375rem; }
+  .result { min-height: calc(var(--lines, 1) * 1.3em); line-height: 1.3; }
+  .next { min-height: 2.75rem; }
+
+  /* The city stands at the foot of the window, and under it its ground has the rest of the words. */
+  .js #equipo::before { min-height: calc(var(--stage) + 1rem); }
+  #equipo::after { content: ""; grid-area: 4 / 1 / 7 / -1; z-index: -1; margin: -0.5rem calc(var(--side) * -1) 0; background: var(--night-ink); }
+  .city { grid-area: 1 / 1 / 4 / -1; align-self: end; height: max(2.5rem, 100svh - 18.5rem); }
+  #equipo .assign { gap: 0.5rem; padding-top: 0.375rem; }
+  #equipo legend { margin-bottom: 0.125rem; line-height: 1.3; }
+  .pills { gap: 0.375rem; }
+  #equipo .facts { padding-bottom: calc(var(--ridge) + 1.25rem); }
+
+  #seguir { --lines: 3; grid-template-columns: 5fr 7fr; }
+  .player { grid-area: 1 / 2 / span 3; align-self: start; }
+  .player__scene { height: calc(var(--stage) - 3.5rem); }
+  .player__bar { padding: 0.375rem 0.625rem; }
+  .round { width: 2.75rem; height: 2.75rem; }
+  .player__home { gap: 0.5rem; padding: 0.75rem 1rem; }
+  .resume { padding: 0.625rem; }
+
+  /* The tree grows under the words, and what it answers is beside it. */
+  #pregunta { grid-template-rows: auto auto 1fr auto auto auto auto; gap: 0.5rem 1.5rem; }
+  .js #pregunta::before { grid-row: 1 / 6; }
+  #pregunta .question { grid-area: 1 / 2 / 4; padding: 0.5rem 0.625rem 0.625rem; }
+  .question legend { margin-bottom: 0.375rem; font-size: var(--lead); line-height: 1.15; }
+  .options { gap: 0.375rem; }
+  #pregunta .after { display: contents; }
+  #pregunta .result { grid-area: 4 / 2 / 6; }
+  #pregunta .next { grid-area: 5 / 1; align-self: end; }
+  .tree { position: absolute; grid-area: 3 / 1 / 5 / 2; width: 100%; height: 100%; margin: 0; }
+  #pregunta.lesson .lesson__text > p { grid-row: 6; }
+  #pregunta .facts { grid-row: 7; }
+
+  #juego { grid-template-rows: auto auto auto 1fr auto auto; }
+  .js #juego::before { grid-row: 1 / 5; }
+  .switch { grid-area: 3 / 1; }
+  #juego :is(.lesson__text > p, .after) { grid-row: 4; }
+  #juego:has(.toy.is-done) .lesson__text > p { grid-row: 5; }
+  .board { grid-area: 1 / 2 / 5; align-self: start; gap: 0.625rem; }
+  .board__top { gap: 0.625rem; }
+  .board__level { font-size: var(--lead); }
+  .board__goal { line-height: 1.25; }
+  .board__streak { padding-inline: 0.5rem; }
+  .ring { width: 3.5rem; height: 3.5rem; }
+  .medals i { width: 2.5rem; }
+  .board .course { display: none; }
+  .board[data-tone="OFF"] .course { display: grid; position: absolute; inset: var(--pad) var(--pad) auto; }
+  .board :is(.board__top, .medals, .quest) { grid-area: auto; }
+  .syllabus { grid-area: auto; position: absolute; inset: 5rem var(--pad) var(--pad); }
+  .syllabus li:nth-child(-n + 2) { display: none; }
+
+  /* The window of the visitor is over the explanation, and both are beside the controls. */
+  #marca { grid-template: auto auto auto 1fr auto auto / 31fr 29fr; }
+  .js #marca::before { grid-row: 1 / 5; }
+  .paint__preview { display: none; }
+  #marca .field { grid-area: 3 / 1; }
+  #marca .swatches { grid-area: 4 / 1; }
+  .swatches > div { height: 2.75rem; }
+  #marca .mock { position: absolute; grid-area: 1 / 2 / 5 / 3; inset: 0 0 calc(var(--lines) * 1.3rem + 3.875rem); grid-template-columns: 3rem 1fr; }
+  #marca :is(.lesson__text > p, .after) { grid-area: 1 / 2 / 5; align-self: end; }
+  #marca:has(.toy.is-done, .after .result:not(:empty)) .lesson__text > p { grid-area: 5 / 1 / auto / -1; }
+  .mock__side { gap: 0.75rem; padding-top: 0.75rem; }
+  .mock__logo { width: 2.125rem; height: 2.125rem; }
+  .mock__main { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; gap: 0.5rem; min-height: 0; }
+  .mock__course { grid-template-rows: minmax(0, 1fr) auto auto; align-content: stretch; gap: 0.375rem; }
+  .mock__cover { height: 100%; }
+  .mock__course .mock__button { display: none; }
+
+  #datos { --lines: 3; grid-template-columns: 5fr 3fr 3fr; }
+  #datos .toy > :is(.mission, .after) { grid-column: 1; }
+  #datos .lesson__text > p { grid-area: 5 / 1 / auto / -1; }
+  #datos:not(:has(.toy.is-done, .after .result:not(:empty))) .lesson__text > p { margin-top: 0.5rem; }
+  #datos .toy > .deck { grid-area: 1 / 2 / 4 / -1; height: calc(100% - 9.25rem); place-items: start center; }
+  .deck__card, .deck::before, .deck::after { height: calc(100% - 1.25rem); }
+  .deck__card { font-size: var(--subtitle); }
+  .tray { grid-area: 1 / 2 / 4; align-self: end; gap: 0.375rem; }
+  .tray:nth-of-type(3) { grid-column: 3; }
+  .tray ul { gap: 0.375rem; min-height: 0; }
+  /* A card of two lines takes the same room as one of one line. */
+  .tray li { min-height: 0; padding-block: 0.125rem; line-height: 1.1; }
+
+  #certificado { grid-template-columns: 1fr 1.36fr; }
+  .certificate { grid-area: 1 / 2 / span 3; align-content: space-between; align-self: start; gap: 0; min-height: var(--stage); padding: 1.875rem 0.5rem 0.375rem; }
+  .certificate p { line-height: 1.25; }
+  .certificate__title { line-height: 1; }
+  .certificate__bars { inset: 0.375rem 0.375rem auto; height: 1.25rem; }
+  .certificate input, .certificate__name { min-height: 2.75rem; font-size: var(--subtitle); }
+  .certificate__name.is-long { font-size: var(--card); }
+  .certificate__foot { gap: 0.375rem; margin-top: 0; }
+  .seal, .qr { width: 3.5rem; }
+  .signature { width: 5.5rem; }
+  .issue__row { grid-area: 3 / 1; grid-template-columns: 1fr; align-content: start; justify-items: start; gap: 0.5rem; }
+  .issue__row .next:not(.is-done .next) { display: none; }
+  .verify { justify-self: stretch; }
+  .verify > span { flex-direction: column; align-items: start; }
+
+  .screens { grid-template: auto auto auto / auto 1fr; gap: 0.5rem 1.5rem; }
+  .screens h2 { grid-column: 1 / -1; }
+  .screens__tabs { grid-area: 2 / 1; flex-direction: column; align-self: start; align-items: stretch; gap: 0; }
+  .screens__tabs button { padding: 0.25rem 0 0.25rem 0.875rem; border: 0; border-left: 0.375rem solid rgb(16 32 74 / 0.2); border-radius: 0; text-align: left; }
+  .screens__tabs [aria-selected="true"] { border-left-color: var(--macaw-bright); background: none; color: var(--ink); }
+  .screens__stage { grid-area: 2 / 2; }
+  /* What the screen shows is told beside it. */
+  .screen figure { grid-template-columns: minmax(0, calc((var(--stage) - 2.125rem) * 1.606)) minmax(7.5rem, 1fr); gap: 1rem; }
+  .screen .screen__phone { display: none; }
+  .screens__lead { grid-column: 1 / -1; margin-top: 0.5rem; }
+}
+/* On the narrower ones the title of the tones takes two lines, and their explanation is not whole over the edge of the window. */
+@media (max-height: 32.5em) and (min-width: 38.8125em) and (min-aspect-ratio: 37/20) and (max-aspect-ratio: 21/10) {
+  #juego .lesson__text > p { grid-area: 5 / 1 / auto / -1; margin-top: 0.5rem; }
+}
+@media (min-width: 38.8125em) and (max-width: 72.4375em), (min-width: 38.8125em) and (max-height: 32.5em) {
+  :is(.result, .board__level, .syllabus li, .verify, .screen figcaption) { text-wrap: balance; }
+  .closing__title { flex-basis: 100%; }
+  .closing .address { margin-left: 0; }
+
+  /* Where the cards of the sign-in are going to land. */
+  .tray ul { grid-template-rows: repeat(2, minmax(2.5rem, auto)); }
+  .tray ul::before, .tray ul::after { content: ""; grid-area: 1 / 1; border: 0.125rem dashed rgb(16 32 74 / 0.4); border-radius: 0.625rem; }
+  .tray ul::after, .tray li:nth-child(2) { grid-area: 2 / 1; }
+  .tray li { z-index: 1; text-wrap: balance; }
+  .tray li:first-child { grid-area: 1 / 1; }
 }
 
 @keyframes sway { from { transform: rotate(-0.5deg); } to { transform: rotate(0.7deg); } }
@@ -1006,7 +1354,7 @@ legend { margin-bottom: 0.375rem; }
 }
 
 @media print {
-  .skip, .hud, .hero__sky, .dawn__sky, .branch, .overlay, .comet, .toy, .ridge, .js-only { display: none !important; }
+  .skip, .hud, .hero__sky, .dawn__sky, .branch, .overlay, .comet, .toy, .lesson::before, .lesson::after, .ridge, .js-only { display: none !important; }
   body, .hero, .lesson, .lesson.field-brand, .screens, .benefits, .dawn, .dawn__card, .footer, .closing { background: none; color: #000; min-height: 0; padding-block: 1rem; }
   #equipo :is(.lesson__text, .facts) { background: none; box-shadow: none; clip-path: none; }
   .button { border-color: currentcolor; background: none; color: #000; }
