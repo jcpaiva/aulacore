@@ -1728,7 +1728,7 @@
     const pick = (hex, name) => {
       const isClear = paint(hex) >= 4.5;
       painted = true;
-      $('.result', toy).textContent = isClear ? `${name} se lee bien. Tus correos y certificados también lo llevan.` : `${name} se lee justo. Aula Core te avisaría.`;
+      $('.result', toy).textContent = isClear ? `El color ${name} se lee bien. Ya está en toda tu plataforma.` : `El color ${name} se lee justo. Aula Core te avisaría.`;
       check(500);
     };
     for (const [name, hex] of COLORS) {
@@ -1774,7 +1774,7 @@
     const card = $('.deck__card', toy);
     let index = 0, drag = null, busy = false;
     const show = () => {
-      card.textContent = CARDS[index]?.name ?? 'Eso es todo';
+      card.textContent = CARDS[index]?.name ?? 'Listo';
       stack.dataset.left = String(Math.min(2, Math.max(0, CARDS.length - index - 1)));
     };
     function answer(choice, dx = choice === 'yes' ? -1 : 1) {
@@ -1898,7 +1898,7 @@
       }
       const name = input.value.trim().replace(/\s+/g, ' ');
       if ([...name].length < 2) {
-        reply(toy, 'Escribe tu nombre para emitirlo.', [note]);
+        reply(toy, 'Escribe tu nombre para tu certificado.', [note]);
         input.setAttribute('aria-invalid', 'true');
         input.focus({ preventScroll: true });
         return;
