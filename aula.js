@@ -1768,7 +1768,7 @@
       { name: 'Tu nombre', answer: 'yes', why: 'Con el nombre crea tu perfil y emite tu certificado.' },
       { name: 'Tu contraseña de Google', answer: 'no', why: 'Esa contraseña se queda en Google. Aula Core nunca la ve.' },
       { name: 'Tu correo', answer: 'yes', why: 'El correo identifica tu cuenta y recibe los avisos de tus cursos.' },
-      { name: 'Tus archivos', answer: 'no', why: 'No pide acceso a tu Drive ni a tu OneDrive. Y solo entran los dominios que autorizas.' },
+      { name: 'Tus mensajes y archivos', answer: 'no', why: 'No abre tus mensajes, tu Drive ni tu OneDrive. Y solo entran los dominios que autorizas.' },
     ];
     const stack = $('.deck', toy);
     const card = $('.deck__card', toy);
