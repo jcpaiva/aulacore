@@ -543,7 +543,7 @@ legend { margin-bottom: 0.375rem; }
   .issue__row .next { grid-column: 1 / -1; }
 }
 
-@media (min-width: 58.75em) and (min-height: 32.5625em) and (max-height: 53.6875em), (min-width: 72.5em) and (min-height: 32.5625em) {
+@media (min-width: 58.75em) and (min-height: 32.5625em) and (max-height: 53.6875em), (min-width: 80em) and (min-height: 32.5625em) {
   .lesson { column-gap: clamp(2.25rem, 4.6vw, 4.5rem); min-height: var(--screen); }
   .footer__motion { display: none; }
 
@@ -636,26 +636,26 @@ legend { margin-bottom: 0.375rem; }
   .screens__tabs button { min-height: 3.25rem; padding: 0.375rem 0 0.375rem 1.125rem; border: 0; border-left: 0.375rem solid rgb(16 32 74 / 0.2); border-radius: 0; font-size: var(--card); text-align: left; }
   .screens__tabs [aria-selected="true"] { border-left-color: var(--macaw-bright); background: none; color: var(--ink); }
 }
-@media (min-width: 72.5em) {
+@media (min-width: 80em) {
   .screen .screen__phone { display: block; position: absolute; right: -0.875rem; bottom: 1.375rem; width: 20%; border-radius: 1.125rem; }
 }
 @media (min-width: 68.75em) {
   .roles { grid-template-columns: repeat(4, 1fr); }
 }
 /* The question is seen whole: words, question and tree, side by side. */
-@media (min-width: 72.5em) and (min-height: 32.5625em) {
+@media (min-width: 80em) and (min-height: 32.5625em) {
   #pregunta { --lines: 3; grid-template: auto 1fr / 1fr 1.05fr 1fr; column-gap: 2.5rem; }
   #pregunta .lesson__text { display: grid; grid-area: 2 / 1; margin: 0; }
   #pregunta .toy > .panel { grid-area: 1 / 2 / span 2; align-self: start; }
   .tree { width: calc(var(--side) + (100vw - 2 * var(--side) - 5rem) * 0.328 + 1.25rem); }
 }
 /* Where there is little width, the flowers of the header already tell the count. */
-@media (max-width: 72.4375em) {
+@media (max-width: 79.9375em) {
   .next__flower { display: none; }
 }
 
 /* A high screen gives its room to what is there to be touched. */
-@media (min-width: 72.5em) and (min-height: 53.75em) {
+@media (min-width: 80em) and (min-height: 53.75em) {
   .player__scene { height: min(100svh - 20.625rem, 41.25rem); }
   .certificate { height: min(100svh - 16.875rem, 45rem); }
   .deck__card, .deck::before, .deck::after { height: 14.75rem; }
@@ -684,7 +684,7 @@ legend { margin-bottom: 0.375rem; }
   .roles h3 { min-height: 2.1em; }
 }
 /* The pieces that can give way do it, so that no lesson is taller than the window: 52.75rem on a monitor, 46.4rem on a laptop. */
-@media (min-width: 72.5em) and (min-height: 32.5625em) {
+@media (min-width: 80em) and (min-height: 32.5625em) {
   #marca .mock { grid-template-columns: 5.25rem 1fr 28rem; }
   .mock__aside { grid-template-columns: 1fr 1fr; align-content: stretch; }
   .mail { align-content: start; }
@@ -696,11 +696,11 @@ legend { margin-bottom: 0.375rem; }
   #datos .lesson__text { margin-top: 0; }
   #datos .lesson__text > p { max-width: 50rem; font-size: var(--small); }
 }
-@media (min-width: 72.5em) and (min-height: 50em) {
+@media (min-width: 80em) and (min-height: 50em) {
   #pregunta .options { grid-template-columns: 1fr; }
 }
 /* A laptop shows the same composition a little smaller, as wide as before. */
-@media (min-width: 72.5em) and (min-height: 32.5625em) and (max-height: 52.75em) {
+@media (min-width: 80em) and (min-height: 32.5625em) and (max-height: 52.75em) {
   :root { --wide: max(77.5rem, 1240px); font-size: clamp(87.5%, 100svh / 46.4, 100%); }
   .lesson { row-gap: 1rem; padding-top: calc(var(--bar) + 1rem); }
   .city { height: clamp(18.75rem, min(36vw, 100svh - 15rem), 35rem); }
@@ -715,7 +715,7 @@ legend { margin-bottom: 0.375rem; }
   .hero__text { gap: 0.875rem; }
   .dawn__card { max-width: 36rem; }
 }
-@media (max-width: 38.75em), (max-width: 58.6875em) and (min-height: 32.5625em), (max-width: 72.4375em) and (min-height: 53.75em) {
+@media (max-width: 38.75em), (max-width: 58.6875em) and (min-height: 32.5625em), (max-width: 79.9375em) and (min-height: 53.75em) {
   .lesson, .screens, .benefits { padding-top: calc(var(--bar) + 0.875rem); }
   .lesson { gap: 1rem; }
   .lesson > .lesson__text { order: 2; margin-top: 0.5rem; }
@@ -963,7 +963,7 @@ legend { margin-bottom: 0.375rem; }
   .certificate__foot .qr { margin-inline: auto; }
 }
 /* A tablet held upright. The answer and the button that follows share one line, and so does the room kept for them. */
-@media (min-width: 38.8125em) and (max-width: 58.6875em) and (min-height: 32.5625em), (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 53.75em) {
+@media (min-width: 38.8125em) and (max-width: 58.6875em) and (min-height: 32.5625em), (min-width: 58.75em) and (max-width: 79.9375em) and (min-height: 53.75em) {
   .lesson p, .facts, .screens__lead { max-width: 36rem; }
   .mission, legend { text-wrap: balance; }
   .after { grid-template-columns: 1fr auto; align-items: center; gap: 0.625rem 1.25rem; }
@@ -1014,7 +1014,7 @@ legend { margin-bottom: 0.375rem; }
   .screen { width: 100%; }
 }
 /* On a big one everything is larger, and the facts are side by side. */
-@media (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 53.75em) {
+@media (min-width: 58.75em) and (max-width: 79.9375em) and (min-height: 53.75em) {
   :root { font-size: clamp(100%, min(100vw / 54, 100svh / 72), 120%); }
   .hero, .dawn { min-height: min(100svh, 80rem); }
   .hero h1 { font-size: clamp(2.7rem, 6vw, 4.5rem); }
@@ -1024,7 +1024,7 @@ legend { margin-bottom: 0.375rem; }
 }
 
 /* A tablet or a phone on its side. The pieces of an activity are placed one by one on the grid of its section. */
-@media (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 32.5625em) and (max-height: 53.6875em), (max-height: 32.5em) and (min-width: 38.8125em) {
+@media (min-width: 58.75em) and (max-width: 79.9375em) and (min-height: 32.5625em) and (max-height: 53.6875em), (max-height: 32.5em) and (min-width: 38.8125em) {
   .mission { text-wrap: balance; }
 
   #equipo { --lines: 3; isolation: isolate; }
@@ -1047,7 +1047,7 @@ legend { margin-bottom: 0.375rem; }
 }
 
 /* A tablet on its side. The composition of a computer, in less room. */
-@media (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 32.5625em) and (max-height: 53.6875em) {
+@media (min-width: 58.75em) and (max-width: 79.9375em) and (min-height: 32.5625em) and (max-height: 53.6875em) {
   :root {
     --title: clamp(2.25rem, min(4vw, 7svh), 3rem); --stage: calc(100svh - var(--bar) - 2.5rem);
     font-size: clamp(100%, min(100vw / 64, 100svh / 43), 114%);
@@ -1116,7 +1116,7 @@ legend { margin-bottom: 0.375rem; }
 }
 
 /* With less height, as in an open folding phone on its side or in a laptop with the page enlarged, each activity still fits in the window. */
-@media (min-width: 38.8125em) and (max-width: 72.4375em) and (min-height: 32.5625em) and (max-height: 42.4375em) {
+@media (min-width: 38.8125em) and (max-width: 79.9375em) and (min-height: 32.5625em) and (max-height: 42.4375em) {
   :root { --pad: 0.875rem; }
   .certificate { min-height: calc(100svh - 18.5rem); padding: 2.5rem 0.75rem 0.375rem; }
   .certificate__bars { inset: 0.5rem 0.5rem auto; height: 1.75rem; }
@@ -1139,7 +1139,7 @@ legend { margin-bottom: 0.375rem; }
   :is(#equipo, #pregunta, #datos) { --lines: 2; }
   .city { height: max(4rem, 100svh - 34rem); }
 }
-@media (min-width: 58.75em) and (max-width: 72.4375em) and (min-height: 32.5625em) and (max-height: 42.4375em) {
+@media (min-width: 58.75em) and (max-width: 79.9375em) and (min-height: 32.5625em) and (max-height: 42.4375em) {
   :root { --title: 2rem; --stage: calc(100svh - var(--bar) - 1.875rem); }
   .lesson, .screens { padding-top: calc(var(--bar) + 0.875rem); }
   .next, .next .button { min-height: 2.75rem; }
@@ -1317,7 +1317,7 @@ legend { margin-bottom: 0.375rem; }
 @media (max-height: 32.5em) and (min-width: 38.8125em) and (min-aspect-ratio: 37/20) and (max-aspect-ratio: 21/10) {
   #juego .lesson__text > p { grid-area: 5 / 1 / auto / -1; margin-top: 0.5rem; }
 }
-@media (min-width: 38.8125em) and (max-width: 72.4375em), (min-width: 38.8125em) and (max-height: 32.5em) {
+@media (min-width: 38.8125em) and (max-width: 79.9375em), (min-width: 38.8125em) and (max-height: 32.5em) {
   :is(.result, .board__level, .syllabus li, .verify, .screen figcaption) { text-wrap: balance; }
   .closing__title { flex-basis: 100%; }
   .closing .address { margin-left: 0; }

@@ -1960,7 +1960,7 @@
     new IntersectionObserver(([entry], observer) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      const used = matchMedia('(min-width: 72.5em)').matches ? 'img' : 'picture img';
+      const used = matchMedia('(min-width: 80em)').matches ? 'img' : 'picture img';
       for (const image of $$(used, stage)) image.loading = 'eager';
     }, { rootMargin: '60% 0px' }).observe(stage);
     stage.classList.add('is-tabbed');
