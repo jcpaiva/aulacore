@@ -524,7 +524,7 @@ legend { margin-bottom: 0.375rem; }
 .footer__authors span { display: block; margin-bottom: 0.25rem; color: #d5eadf; font-size: var(--small); font-weight: 500; letter-spacing: normal; }
 .footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.625rem; }
 .footer nav a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.footer__song { font-size: var(--small); }
+.footer__song { font-size: var(--small); text-wrap: balance; }
 
 /* ---- Celebrations ---- */
 .overlay { position: fixed; z-index: 35; inset: 0; width: 100%; height: 100%; pointer-events: none; }

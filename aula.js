@@ -132,7 +132,7 @@
     return wake;
   }
 
-  // ---- Sound: the last flower plays a cut of «Alma llanera», with recorded instruments ----
+  // ---- Sound: the last flower plays the end of a piece for two guitars, with recorded instruments ----
 
   let audio = null, music = null, voice = null, wish = null;
   let soundOn = true;
@@ -201,18 +201,18 @@
       failed?.();
     });
   }
-  const PLAYS = ' Suena «Alma llanera»: la detienes con el botón Música o con Escape.';
+  const PLAYS = ' Suena música de guitarra: la detienes con el botón Música o con Escape.';
   function sing(patience = 1500) {
     const button = $('[data-song]'), status = $('[data-announce]');
     perform('song', patience, {
       started() {
-        button.textContent = 'Oír «Alma llanera»';
+        button.textContent = 'Oír la música';
         status.textContent = status.textContent.replace(PLAYS, '') + PLAYS;
       },
       failed() { button.textContent = 'No se pudo cargar la música. Probar otra vez'; },
     });
   }
-  /** «Cam, bur, pin, tón»: how a cuatro is tuned, to answer whoever turns the sound on. */
+  /** «Cam, bur, pin, tón»: how a cuatro is tuned, on the same guitar, to answer whoever turns the sound on. */
   const tune = () => perform('tuning', 5000);
   function setSound(on) {
     soundOn = on;
@@ -910,13 +910,15 @@
 
   const SAMPLE = $('[data-note]').textContent;
   const isNear = () => lit.size === STEPS.length - 1;
-  const sample = () => SAMPLE + (isNear() && !lit.has('certificado') ? ' Con esta flor suena «Alma llanera».' : '');
+  const sample = () => SAMPLE + (soundOn && isNear() && !lit.has('certificado') ? ' Con esta flor suena música de guitarra.' : '');
+  /** The note of the certificate, unless it is asking for the name. */
+  const describe = () => { if (!$('[data-person]').hasAttribute('aria-invalid')) $('[data-note]').textContent = sample(); };
 
   function refresh() {
     const count = lit.size, order = [...lit];
     root.classList.toggle('is-near', isNear());
     if (soundOn && count > 4 && !isDone()) loadMusic().catch(() => {});
-    if (!$('[data-person]').hasAttribute('aria-invalid')) $('[data-note]').textContent = sample();
+    describe();
     root.classList.toggle('is-day', count >= STEPS.length / 2);
     $$('svg', hudFlowers).forEach((node, i) => node.classList.toggle('is-lit', i < count));
     for (const { bunches } of branches) bunches.forEach((node, i) => node.classList.toggle('is-open', i < count));
@@ -2024,6 +2026,7 @@
 
   $('[data-sound]').addEventListener('click', () => {
     setSound(!soundOn);
+    describe();
     if (soundOn) isDone() ? sing(15000) : tune();
   });
   $('[data-song]').addEventListener('click', () => { setSound(true); sing(15000); });
